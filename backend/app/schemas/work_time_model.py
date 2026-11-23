@@ -19,10 +19,14 @@ class WorkTimeModelInput(BaseModel):
     jeden Monat dasselbe Soll, gleichmäßig auf die Arbeitstage des jeweiligen Monats verteilt.
     ODER ein mehrwöchiger Turnus (rotation_weeks: 2–4 Wochen mit je 7 Werten Mo..So), der sich
     fortlaufend wiederholt. Feiertage und genehmigte Abwesenheiten werden mit dem Soll des jeweiligen
-    Tages gutgeschrieben, Urlaubstage zählen nur an Arbeitstagen."""
+    Tages gutgeschrieben, Urlaubstage zählen nur an Arbeitstagen.
+
+    Flexibel (flexible=True, ohne feste Tage) mit Wochenstunden (weekly_hours, Abrechnung je Woche) ODER mit
+    festen Monatsstunden (monthly_hours, Abrechnung je Kalendermonat – jeder Monat hat genau dieses Soll)."""
 
     weekly_hours: float | None = Field(default=None, gt=0, le=60)
-    # Festes Monatssoll (z.B. 108,5 Std.), unabhängig von der Zahl der Arbeitstage im Monat.
+    # Festes Monatssoll (z.B. 108,5 Std.), unabhängig von der Zahl der Arbeitstage im Monat – mit festen
+    # Arbeitstagen oder flexibel ohne feste Tage.
     monthly_hours: float | None = Field(default=None, gt=0, le=260)
     # 0 = Montag … 6 = Sonntag
     weekdays: list[int] | None = Field(default=None, min_length=1, max_length=7)
@@ -227,8 +231,14 @@ class WorkTimeModelInput(BaseModel):
             return self
         self.monthly_cap_hours = None
         if self.monthly_hours is not None:
+            if round(self.monthly_hours * 60) < 1:
+                raise ValueError("Monatsstunden sind zu klein.")
             if self.flexible:
-                raise ValueError("Monatsstunden gibt es nur mit festen Arbeitstagen.")
+                # Flexibel mit festen Monatsstunden: keine festen Tage, Gutschrift an Mo–Fr (wie Wochenstunden).
+                self.weekdays = [0, 1, 2, 3, 4]
+                self.weekly_hours = None
+                self.daily_hours = None
+                return self
             if not self.weekdays:
                 raise ValueError("Bitte Monatsstunden und Arbeitstage angeben.")
             if round(self.monthly_hours * 60) < 1:

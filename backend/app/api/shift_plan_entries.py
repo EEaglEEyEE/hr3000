@@ -102,7 +102,7 @@ async def list_effective_shifts(
                 from_entry=plan.from_entry,
                 shift_template_id=plan.shift_template_id,
                 target_minutes=plan.target_minutes,
-                flexible=plan.flexible_weekly_minutes is not None,
+                flexible=plan.flexible,
                 on_demand=plan.on_demand,
             )
         )

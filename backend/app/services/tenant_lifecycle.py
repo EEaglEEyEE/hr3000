@@ -79,6 +79,13 @@ def _scope_condition(table: Table, tenant_id: int, scoped: dict[str, Table]) -> 
         return table.c.tenant_id == tenant_id
     fks = [fk for fk in table.foreign_keys if fk.column.table.name in scoped]
     if not fks:
+        # Nur über eine Zwischentabelle mit der Firma verbunden (z. B. absence_credit_days -> absences ->
+        # employees): über einen Pflichtbezug auf deren Zeilen dieser Firma.
+        for fk in sorted(table.foreign_keys, key=lambda fk: fk.parent.name):
+            parent = fk.column.table
+            if fk.parent.nullable or parent is table or parent.name in PLATFORM_TABLES:
+                continue
+            return fk.parent.in_(select(parent.c.id).where(_scope_condition(parent, tenant_id, scoped)))
         raise RuntimeError(f"Tabelle {table.name} hat weder tenant_id noch einen Bezug zu einer Firmentabelle.")
 
     def via(fk) -> ColumnElement[bool]:

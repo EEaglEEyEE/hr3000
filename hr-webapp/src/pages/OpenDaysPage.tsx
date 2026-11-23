@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { useChangeRequestsQuery } from '../api/queries/changeRequests'
 import { PendingChangeRequests } from '../components/employees/ChangeRequests'
 import { Button } from '../components/ui/button'
-import { DAY_FLAG_LABELS, WEEKLY_TARGET_MISSED } from '../lib/labels'
+import { DAY_FLAG_LABELS, MONTHLY_TARGET_MISSED, WEEKLY_TARGET_MISSED } from '../lib/labels'
 import { formatDate, formatHoursMinutes, formatMinutesAsHours } from '../lib/format'
 import { DayStatusBadge } from '../components/shared/DayStatusBadge'
 import { PendingCorrectionRequests } from '../components/punches/CorrectionRequests'
@@ -180,7 +180,7 @@ function OpenDaysList() {
           <TableBody>
             {openDaysQuery.data.map((day) => {
               // „Wochensoll nicht erreicht“ steht am Abrechnungstag der Woche – oft ohne eigene Stempelung.
-              const weekOnly = day.flags.includes(WEEKLY_TARGET_MISSED) && !day.times
+              const weekOnly = (day.flags.includes(WEEKLY_TARGET_MISSED) || day.flags.includes(MONTHLY_TARGET_MISSED)) && !day.times
               return (
               <TableRow
                 key={`${day.employee_id}-${day.work_date}`}
@@ -206,6 +206,11 @@ function OpenDaysList() {
                   {day.week_target_minutes != null && day.week_actual_minutes != null && (
                     <span className="block text-xs text-slate-500">
                       Woche: {formatHoursMinutes(day.week_actual_minutes)} von {formatHoursMinutes(day.week_target_minutes)} Std.
+                    </span>
+                  )}
+                  {day.month_target_minutes != null && day.month_actual_minutes != null && (
+                    <span className="block text-xs text-slate-500">
+                      Monat: {formatHoursMinutes(day.month_actual_minutes)} von {formatHoursMinutes(day.month_target_minutes)} Std.
                     </span>
                   )}
                 </TableCell>

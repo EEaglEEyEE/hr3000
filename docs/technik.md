@@ -184,6 +184,14 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
     liefert dazu `week_target_minutes`/`week_actual_minutes`. Der Fingerabdruck von „Erledigt“
     enthält die Wochenwerte nicht: Bleibt die Woche unter dem Soll, gilt „Erledigt“ weiter, auch
     wenn sich ihr Ist ändert.
+  - „Monatssoll nicht erreicht“ (`MONTHLY_TARGET_MISSED`, flexibel mit Monatsstunden): Gegenstück am
+    Monatsende bzw. letzten Beschäftigungstag, berechnet in `timesheet_service.flexible_month` (Tage
+    mit `flexible_monthly` ab Monatsanfang, frühestens ab Kontobeginn; vorher Schnellprüfung, ob im
+    Monat überhaupt eine Monats-Fassung gilt). Kein eigener Schalter und nicht in `DAY_FLAGS`: gilt,
+    wenn `WEEKLY_TARGET_MISSED` nicht abgeschaltet ist, und ab `weekly_target_from` (so bleibt
+    `disabled_day_flags` unverändert, keine Migration der Einstellungen). `needs_review` behandelt
+    ihn wie den Wochenhinweis; `GET /timesheet/open-days` liefert `month_target_minutes`/
+    `month_actual_minutes`.
   - Einstellungs-Datei (`/migration/settings-import`): Dateien ohne `report_flexible_days` (vor
     0162 exportiert) bekommen `WEEKLY_TARGET_MISSED` in `disabled_day_flags` ergänzt, damit der
     Hinweis nicht durch die fehlende Nennung eingeschaltet wird.
@@ -287,6 +295,24 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
     Aufwand/Monatsstunden) und `rotation_start` (auf Montag gelegt, nur mit Turnus); > 10 Std. an
     einem Tag = 400 wie bisher. Ohne `rotation_start` setzt `api/work_time_model._contract` den
     Montag der Woche von `valid_from` (Modell anlegen: laufende Woche).
+  - Flexibel mit festen Monatsstunden (23.11.2026, keine Schemaänderung): `flexible=True` mit eigenem
+    `target_minutes` und `target_period=MONTHLY` (`shift_planning_service.is_flexible_monthly`; ältere
+    flexible Fassungen mit `WEEKLY` oder Soll der Vorlage bleiben Wochensoll). Eingabe
+    `WorkTimeModelInput.monthly_hours` + `flexible` (0 < h ≤ 260, `weekdays` wird Mo–Fr, kein
+    `weekly_hours`); Antwort `monthly_minutes` + `flexible`, `weekly_minutes` leer. `EffectiveDayPlan`
+    trägt dann `flexible_monthly_minutes` statt `flexible_weekly_minutes` (`plan.flexible` für beide).
+    `_resolve_planned_day`: `flexible_share` = Monatssoll / Kalendertage des Monats (Summe = Monatssoll),
+    Gutschrift Mo–Fr = Monatssoll / `weekdays_in_month` (Feiertage zählen mit, wie beim festen
+    Monatssoll), unbezahlt/halber Feiertag senken den Anteil um diesen Tageswert bzw. die Hälfte;
+    `DayCalculation.flexible_monthly`. `rebuild_balance` führt zwei Sammler: Wochenanteile (Abschluss
+    Sonntag/letzter Tag, wie bisher, nur Tage ohne `flexible_monthly`) und Monatsanteile (Abschluss am
+    Monatsletzten bzw. Austritt, nur wenn vorbei). Fallen beide auf denselben Tag, gehen sie in eine
+    Kontozeile. Beginnt die Neuberechnung mitten im Monat, rechnet `rebuild_balance` die Tage ab
+    Monatsanfang (frühestens Kontobeginn) ohne Schreiben nach (`_calculate_day_core`) und füllt damit
+    den Monatssammler – nur, wenn im Monat eine Monats-Fassung gilt. Eintritt/Austritt/Kontobeginn
+    im Monat und Fassungswechsel im Monat ergeben so Anteile nach Kalendertagen. Wochenmodelle rechnen
+    unverändert (gleiche Ausdrücke, gleiche Zeilen). `workforce_stats_service.weekly_minutes` rechnet
+    das flexible Monatssoll wie das feste × 12 / 52 um.
   - Soll-/Pausenänderung einer Schichtvorlage ab Stichtag (`_version_for_target_change`) teilt nur
     Fassungen, die Soll bzw. Pause von der Vorlage erben; Fassungen mit eigenem Soll und eigener
     Pause wechseln nur auf die neue Vorlagen-Fassung.
@@ -412,6 +438,24 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
   `UNPAID_CATEGORIES` – für neue „unbezahlte“ Kategorien nur dort und in `SEPARATE_UNPAID_CATEGORIES`
   ergänzen, Lohn-Export-Spalte in `api/payroll_export._SEPARATE_UNPAID_COLUMNS`), halbe Tage (`Absence.half_day`), Stunden
   (`Absence.duration_minutes`), Urlaubskonto in `services/leave_service.py`.
+  - Gutschrift je Tag (flexible Modelle, Migration 0167, `services/absence_credit_service.py`):
+    `Absence.credit_manual` + `AbsenceCreditDay` (`absence_credit_days`: `absence_id` FK mit
+    `ON DELETE CASCADE`, `date`, `minutes`, eindeutig je Abwesenheit und Tag; Mandant über die
+    Abwesenheit – die Firmenlöschung erreicht die Tabelle über `tenant_lifecycle._scope_condition`,
+    das jetzt auch einen Pflichtbezug auf eine Tabelle ohne `tenant_id` verfolgt). Nur im
+    flexiblen Pfad (`_resolve_flexible_day` → `_absence_day(manual=True)`): `AbsenceDay.manual` (id →
+    Minuten des Tages, fehlender Tag = 0) ersetzt in `values`/`credit_parts` die Gutschrift dieser
+    Abwesenheit, auch am Wochenende; Feiertage behalten Vorrang. Feste Modelle ignorieren die Angaben.
+    `GET /employees/{id}/absence-credit-proposal?from&to&half_day` (Vorschlag je Tag:
+    `flexible`, `holiday`, `automatic_minutes`, `suggested_minutes`; höchstens 366 Tage) und
+    `PUT /absences/{id}/credit-days` (`{manual, days[{date, minutes 0–960}]}`, Duplikate/Tage ohne
+    `manual` = 422; Tag außerhalb, festes Modell, Feiertag, Art ohne Gutschrift, Stundenangabe = 400;
+    gesperrter Monat = 409) – beide `get_current_hr_principal` + `ensure_employee_visible`, Bereich
+    `ABSENCES`; Audit `ABSENCE_CREDIT_CHANGED`, `invalidate_balance` ab Beginn. `AbsenceResponse`
+    trägt `credit_manual`/`credit_days`. Ändern der Abwesenheit kürzt die Tage auf den Zeitraum
+    (`fit_credit_to_absence`; Art ohne Gutschrift oder Stundenangabe = wieder automatisch), Löschen
+    entfernt sie, das Teilen bei Krankheit im Urlaub verschiebt die Tage des zweiten Teils
+    (`move_credit_days`). `leave_service` zählt unverändert.
 - **Urlaubsanspruch:** `EmploymentContract.annual_vacation_days` (leer = `default_annual_vacation_days`).
   `leave_service.computed_entitlement` rechnet tagesgenau: Basis je Tag aus dem Vertragsabschnitt ×
   Teilzeitfaktor (`prorate_part_time_vacation`) ÷ Tage im Jahr, mit `prorate_partial_year_vacation` nur

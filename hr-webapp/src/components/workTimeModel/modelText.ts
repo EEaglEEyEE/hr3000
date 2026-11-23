@@ -107,6 +107,9 @@ function describeTarget(version: ModelSource): string {
   if (version.on_demand) {
     return `Nach Aufwand ohne Soll${version.monthly_cap_minutes ? `, Monatsgrenze ${formatHours(version.monthly_cap_minutes)} h` : ''}`
   }
+  if (version.monthly_minutes != null && version.flexible) {
+    return `${formatHours(version.monthly_minutes)} h/Monat, flexibel ohne feste Tage`
+  }
   if (version.monthly_minutes != null) {
     return `${formatHours(version.monthly_minutes)} h/Monat an ${version.weekdays.map((d) => WEEKDAYS[d]).join(', ')}`
   }

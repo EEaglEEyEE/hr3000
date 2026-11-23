@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { OpenDayChecksCard } from '../components/settings/DefaultsSettingsCard'
-import { DAY_FLAG_LABELS, WEEKLY_TARGET_MISSED } from '../lib/labels'
+import { DAY_FLAG_LABELS, MONTHLY_TARGET_MISSED, WEEKLY_TARGET_MISSED } from '../lib/labels'
 import { openDay, settings } from '../test/fixtures'
 import { loginAs, mockApi, renderWithProviders, type ApiCall, type ApiInit } from '../test/utils'
 import { OpenDaysPage } from './OpenDaysPage'
@@ -151,5 +151,42 @@ describe('Zu klären: Wochensoll nicht erreicht', () => {
     await screen.findByText('19.10.2026')
     expect(screen.queryByText(/^Woche:/)).not.toBeInTheDocument()
     expect(within(row('19.10.2026')).getAllByText('Stempelung fehlt').length).toBeGreaterThan(0)
+  })
+})
+
+describe('Zu klären: Monatssoll nicht erreicht (flexibel mit Monatsstunden)', () => {
+  const monthEnd = {
+    ...openDay(4, '2026-10-31'),
+    first_name: 'Mona',
+    last_name: 'Monat',
+    times: '',
+    flags: [MONTHLY_TARGET_MISSED],
+    month_target_minutes: 6510,
+    month_actual_minutes: 4800,
+  }
+
+  it('zeigt Grund und Monatsstunden statt „Stempelung fehlt“', async () => {
+    loginAs({ kind: 'hr', role: 'ADMIN' })
+    mockApi({
+      'GET /locations': [],
+      'GET /punch-correction-requests': [],
+      'GET /timesheet/monthly-caps': [],
+      'GET /timesheet/open-days': [monthEnd],
+    })
+    renderWithProviders(<OpenDaysPage />)
+    await screen.findByText('31.10.2026')
+    const cells = within(screen.getByText('31.10.2026').closest('tr') as HTMLElement)
+    expect(cells.getByText(DAY_FLAG_LABELS[MONTHLY_TARGET_MISSED])).toBeInTheDocument()
+    expect(cells.getByText('Monat: 80:00 von 108:30 Std.')).toBeInTheDocument()
+    expect(cells.queryByText('Stempelung fehlt')).not.toBeInTheDocument()
+    expect(cells.queryByText(/^Woche:/)).not.toBeInTheDocument()
+  })
+
+  it('hat keinen eigenen Schalter – er gilt mit „Wochensoll nicht erreicht“', () => {
+    loginAs({ kind: 'hr', role: 'ADMIN' })
+    const { state } = settingsRoutes()
+    renderWithProviders(<OpenDayChecksCard settings={state.current} />)
+    expect(screen.queryByRole('checkbox', { name: DAY_FLAG_LABELS[MONTHLY_TARGET_MISSED] })).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /Monate unter dem Monatssoll/ })).not.toBeChecked()
   })
 })

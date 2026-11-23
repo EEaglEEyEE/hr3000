@@ -418,6 +418,8 @@ ROUTE_RULES: dict[str, Rule] = {
     "PATCH /absences/{absence_id}": area(A.ABSENCES),
     "POST /absences/{absence_id}/certificate": mixed(A.ABSENCES),
     "DELETE /absences/{absence_id}": area(A.ABSENCES),
+    "GET /employees/{employee_id}/absence-credit-proposal": area(A.ABSENCES),
+    "PUT /absences/{absence_id}/credit-days": area(A.ABSENCES),
     "GET /employees/{employee_id}/leave-entitlement": mixed(A.ABSENCES),
     "PATCH /employees/{employee_id}/leave-entitlement": area(A.ABSENCES),
     "GET /employees/{employee_id}/leave-adjustments": mixed(A.ABSENCES),

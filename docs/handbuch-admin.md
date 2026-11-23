@@ -169,6 +169,9 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
     - außerhalb der Gleitzeit-Rahmenzeit
     - Wochensoll nicht erreicht (nur beim Modell „Flexibel ohne feste Tage“, Standard aus): steht
       am Sonntag der Woche bzw. am letzten Beschäftigungstag, mit „Woche: … von … Std.“
+    - Monatssoll nicht erreicht (Modell „Flexibel ohne feste Tage“ mit „Monatsstunden (fest)“, gilt
+      mit demselben Schalter): steht am letzten Tag des Monats bzw. am letzten Beschäftigungstag, mit
+      „Monat: … von … Std.“
   - Mitarbeiter mit dem Modell „Flexibel ohne feste Tage“ lassen sich in den Einstellungen ganz
     aus dieser Liste nehmen (siehe „Prüfungen“); dann erscheint höchstens ihre Woche unter dem Soll.
   - Ein „Kommen“ ohne „Gehen“ gilt nach der „Maximalen Schichtlänge“ als vergessenes „Gehen“.
@@ -329,6 +332,19 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
       „Prüfungen“ lässt sich einstellen, dass ihre Tage gar nicht gemeldet werden, sondern nur
       eine Woche unter dem Wochensoll) oder „Nach Aufwand (Aushilfe)“ (ohne
       Soll, optional mit Monatsgrenze).
+    - „Soll“ bei „Flexibel ohne feste Tage“: „Wochenstunden“ (Standard, abgerechnet je Woche) oder
+      „Monatsstunden (fest)“: jeder Kalendermonat hat genau dieses Soll (z. B. 108,5 Std.), egal ob
+      er 28, 30 oder 31 Tage hat, und wird am letzten Tag des Monats abgerechnet (Monatsstunden größer
+      0 und höchstens 260). Feiertage und Abwesenheiten an Mo–Fr werden mit Monatsstunden ÷ Werktage
+      (Mo–Fr) des Monats gutgeschrieben, halbe Tage zur Hälfte; Wochenenden zählen 0. Unbezahlte
+      Abwesenheiten senken das Monatssoll um diesen Tagesanteil. Eintritt oder Austritt im Monat:
+      Soll anteilig nach Kalendertagen (Eintritt am 15. Februar = 14 von 28 Tagen), abgerechnet am
+      Monatsende bzw. am letzten Beschäftigungstag. Wechselt das Modell im Monat (z. B. von
+      Wochenstunden auf Monatsstunden), zählt jeder Teil anteilig nach seinen Kalendertagen: die
+      Wochen bis zum Wechsel wie bisher je Woche, der Rest des Monats mit dem Monatsanteil. Der
+      laufende Monat erscheint erst nach seinem letzten Tag im Überstundenkonto. Wer nur an
+      bestimmten Tagen eingeplant war, legt die Gutschrift einer Abwesenheit tageweise fest (siehe
+      „Abwesenheiten“ → „Gutschrift je Tag“).
     - „Soll“ bei festen Arbeitstagen: „Wochenstunden“ mit „Arbeitstage“ – gleichmäßig verteilt
       oder mit „Stunden je Wochentag unterschiedlich (Teilzeit)“ je Tag – oder „Monatsstunden
       (fest)“: jeden Monat dasselbe Soll (z. B. 108,5 Std.), egal wie viele Arbeitstage der Monat
@@ -469,6 +485,28 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
 - **Halbe Tage:** möglich, höchstens zwei Hälften pro Tag, z. B. Weihnachten halb Sonderurlaub
   und halb Urlaub.
 - **Stunden:** z. B. Homeoffice von 3 Std. mit der Kategorie Arbeitszeit.
+- **Gutschrift je Tag (flexibles Modell):** Bei Mitarbeitern mit „Flexibel ohne feste Tage“ (Wochen-
+  oder Monatsstunden) schreibt HR3000 Abwesenheiten automatisch an Mo–Fr gut. Wer nur an einzelnen
+  Tagen eingeplant war, legt die Gutschrift im Dialog „Abwesenheit bearbeiten“ bzw. „Neue
+  Abwesenheit“ selbst fest: Abschnitt „Gutschrift je Tag (flexibles Modell)“ → „Gutschrift je Tag
+  festlegen“. Dann stehen alle Tage des Zeitraums da; angehakt zählt ein Tag mit den eingetragenen
+  Stunden (Vorschlag: die automatische Gutschrift, am Wochenende die eines Werktags), nicht angehakt
+  mit 0. Auch Samstag und Sonntag lassen sich anhaken. Sobald festgelegt, gilt für die ganze
+  Abwesenheit nur noch diese Angabe – Tage ohne Häkchen zählen 0, auch wenn der Zeitraum später
+  verlängert wird. Häkchen „Gutschrift je Tag festlegen“ wieder entfernen = wieder automatisch.
+  - Nur für Admin, HR und Führungskräfte, die die Abwesenheiten dieses Mitarbeiters bearbeiten
+    dürfen; Mitarbeiter sehen den Abschnitt in ihrem Antrag nicht.
+  - Der Abschnitt erscheint nur, wenn im Zeitraum an mindestens einem Tag ein flexibles Modell gilt,
+    und nicht bei Arten ohne Gutschrift (Unbezahlt und ähnliche, Freizeitausgleich) und nicht bei
+    Stundenangaben. Tage mit festem Modell („festes Modell – automatisch“) und Feiertage
+    („Feiertag – Feiertagsgutschrift“) lassen sich nicht festlegen.
+  - Höchstens 16 Std. je Tag; abgeschlossene Monate lassen sich nicht ändern. Jede Änderung steht
+    im Audit-Protokoll („Gutschrift je Abwesenheitstag geändert“).
+  - Das Urlaubskonto zählt weiter Werktage (Mo–Fr); die Gutschrift ändert nur Ist und Saldo. Im
+    Kalender zeigt der Tooltip eines Abwesenheitstags die Gutschrift („Urlaub · Gutschrift 4:56 Std.“).
+  - Wird die Art auf eine ohne Gutschrift geändert oder die Abwesenheit auf Stunden umgestellt, gilt
+    wieder die automatische Gutschrift. Wird ein Urlaub wegen Krankheit geteilt, behält jeder Teil
+    seine festgelegten Tage.
 - **Urlaubsanspruch:** Jahresurlaub im Vertrag, der Anspruch je Jahr wird berechnet (Teilzeit,
   Teilurlaub bei Ein- und Austritt) oder je Jahr fest eingetragen.
 - **Urlaubsübertrag:** automatisch, mit Höchstgrenze und Verfallsdatum (TT.MM.).
@@ -908,7 +946,9 @@ für bestehende Firmen nichts ändert.
     Zeiten bleiben am Tag sichtbar. Ein Tag ohne auswertbare Stempelung (z. B. „Gehen“ vergessen)
     zählt mit 0 Stunden; es wird nichts geschätzt. Wer das abschaltet, sollte das zweite Häkchen
     einschalten, sonst fällt eine vergessene Stempelung nur noch dem Mitarbeiter selbst auf.
-  - „Wochen melden, in denen das Wochensoll nicht erreicht wurde“ – Standard aus. An: Sobald eine
+  - „Wochen melden, in denen das Wochensoll nicht erreicht wurde (bei Monatsstunden: Monate unter dem
+    Monatssoll)“ – Standard aus. Bei „Monatsstunden (fest)“ steht „Monatssoll nicht erreicht“ am
+    letzten Tag des Monats; es gibt dafür keinen eigenen Schalter. An: Sobald eine
     Woche vorbei ist und ihr Ist unter dem Wochensoll liegt, steht am Sonntag (bei Austritt am
     letzten Beschäftigungstag) der Hinweis „Wochensoll nicht erreicht“. Gerechnet wird wie im
     Überstundenkonto: Urlaub, Krankheit und Feiertage an Mo–Fr zählen mit ihrer Gutschrift,

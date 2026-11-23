@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError } from '../../api/client'
 import { useUpdateSettingsMutation, type Settings } from '../../api/queries/settings'
-import { DAY_FLAG_LABELS, WEEKLY_TARGET_MISSED } from '../../lib/labels'
+import { DAY_FLAG_LABELS, MONTHLY_TARGET_MISSED, WEEKLY_TARGET_MISSED } from '../../lib/labels'
 import { formatDate } from '../../lib/format'
 import {
   CoreTimeDaysEditor,
@@ -329,7 +329,7 @@ export function OpenDayChecksCard({ settings }: { settings: Settings }) {
           </p>
         )}
         {Object.entries(DAY_FLAG_LABELS)
-          .filter(([flag]) => !PUNCTUALITY_FLAGS.includes(flag) && flag !== WEEKLY_TARGET_MISSED)
+          .filter(([flag]) => !PUNCTUALITY_FLAGS.includes(flag) && flag !== WEEKLY_TARGET_MISSED && flag !== MONTHLY_TARGET_MISSED)
           .map(([flag, label]) => (
           <label key={flag} className="flex items-center gap-2 pl-1 text-sm">
             <input
@@ -375,12 +375,13 @@ export function OpenDayChecksCard({ settings }: { settings: Settings }) {
               void save({ disabled_day_flags: [...next] })
             }}
           />
-          Wochen melden, in denen das Wochensoll nicht erreicht wurde
+          Wochen melden, in denen das Wochensoll nicht erreicht wurde (bei Monatsstunden: Monate unter dem Monatssoll)
         </label>
         {!disabled.has(WEEKLY_TARGET_MISSED) && (
           <p className="pl-6 text-sm text-slate-500">
             Der Hinweis steht am Sonntag der Woche (bei Austritt am letzten Beschäftigungstag), sobald die Woche vorbei ist –
-            mit derselben Rechnung wie im Überstundenkonto.
+            mit derselben Rechnung wie im Überstundenkonto. Bei flexiblen Modellen mit Monatsstunden steht „Monatssoll nicht
+            erreicht“ am letzten Tag des Monats.
             {settings.weekly_target_from ? ` Gemeldet werden Wochen ab dem ${formatDate(settings.weekly_target_from)}.` : ''}
           </p>
         )}

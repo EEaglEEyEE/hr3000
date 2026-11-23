@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { AbsenceTypeDef } from '../api/queries/absenceTypes'
 import type { TimesheetDay } from '../api/queries/timesheets'
 import { ABSENCE_TYPE_LABELS, DAY_FLAG_LABELS } from './labels'
-import { formatMinutesAsHours } from './format'
+import { formatHoursMinutes, formatMinutesAsHours } from './format'
 
 /** Einheitliche Farbcodierung eines Tages – verwendet in Kalenderansicht und
  * globaler Anwesenheitsübersicht. Das Soll kommt aus der Schichtplanung
@@ -75,11 +75,16 @@ export function dayCellTooltip(
   if (!day) return undefined
   const typeName = absenceTypeOf(day, types)?.name ?? baseTooltip(day, options)
   // Halbe Abwesenheitstage: "½ Urlaub" bzw. "½ Urlaub · Ist +4:00"
-  const base = day.absence_label
+  const label = day.absence_label
     ? day.status === 'ABSENCE'
       ? day.absence_label
       : `${day.absence_label} · ${baseTooltip(day, options)}`
     : typeName
+  // Flexibles Modell (kein Tagessoll): Gutschrift der Abwesenheit, z. B. "Urlaub · Gutschrift 4:56 Std."
+  const base =
+    day.status === 'ABSENCE' && day.target_minutes == null && (day.actual_minutes ?? 0) > 0
+      ? `${label} · Gutschrift ${formatHoursMinutes(day.actual_minutes)} Std.`
+      : label
   if (day.flags.length === 0) return base
   const reasons = day.flags.map((f) => DAY_FLAG_LABELS[f] ?? f).join(', ')
   return `${base} – ${day.reviewed ? 'geklärt' : 'zu klären'}: ${reasons}`

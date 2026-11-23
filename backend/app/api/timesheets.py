@@ -29,6 +29,7 @@ from app.services.timesheet_service import (
     day_fingerprint,
     day_reviews,
     employee_timezone,
+    flexible_month,
     flexible_week,
     is_birthday,
     needs_review,
@@ -128,6 +129,9 @@ async def list_open_days(
         flags = summary.flags.split(",") if summary.flags else []
         # "Wochensoll nicht erreicht": Soll und Ist der Woche dazu (dieselbe Rechnung wie im Konto).
         week = await flexible_week(db, employee, summary.work_date, tz) if DayFlag.WEEKLY_TARGET_MISSED in flags else None
+        month = (
+            await flexible_month(db, employee, summary.work_date, tz) if DayFlag.MONTHLY_TARGET_MISSED in flags else None
+        )
         response.append(
             OpenDayResponse(
                 employee_id=employee.id,
@@ -141,6 +145,8 @@ async def list_open_days(
                 actual_minutes=summary.actual_minutes,
                 week_target_minutes=week.target_minutes if week else None,
                 week_actual_minutes=week.actual_minutes if week else None,
+                month_target_minutes=month.target_minutes if month else None,
+                month_actual_minutes=month.actual_minutes if month else None,
             )
         )
     return response

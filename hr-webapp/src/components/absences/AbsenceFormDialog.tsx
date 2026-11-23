@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { useAbsenceTypesQuery } from '../../api/queries/absenceTypes'
 import {
+  useAbsenceCreditProposalQuery,
   useCreateAbsenceMutation,
+  useSetAbsenceCreditDaysMutation,
   useSubstituteCandidatesQuery,
   useTeamOverlapsQuery,
   useUpdateAbsenceMutation,
@@ -14,6 +16,24 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
+import { AbsenceCreditDays } from './AbsenceCreditDays'
+import { categoryHasCredit, creditPayloadDays, creditStateValid, type CreditState } from './absenceCredit'
+
+const NO_CREDIT: CreditState = { manual: false, days: {}, savedManual: false }
+
+function creditFromAbsence(absence: Absence | undefined): CreditState {
+  if (!absence?.credit_manual) return NO_CREDIT
+  return {
+    manual: true,
+    savedManual: true,
+    days: Object.fromEntries(
+      (absence.credit_days ?? []).map((day) => [
+        day.date,
+        { checked: true, hours: String(Math.round((day.minutes / 60) * 100) / 100).replace('.', ',') },
+      ]),
+    ),
+  }
+}
 
 interface AbsenceFormDialogProps {
   open: boolean
@@ -28,6 +48,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
   const isEditMode = absence !== undefined
   const createAbsence = useCreateAbsenceMutation(employeeId)
   const updateAbsence = useUpdateAbsenceMutation(employeeId)
+  const setCreditDays = useSetAbsenceCreditDaysMutation(employeeId)
 
   const typesQuery = useAbsenceTypesQuery()
   const types = (typesQuery.data ?? []).filter(
@@ -42,6 +63,8 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
   const [hours, setHours] = useState('')
   // Vertretung ('' = keine), je Abwesenheitsart nicht / optional / Pflicht
   const [substituteId, setSubstituteId] = useState('')
+  // Gutschrift je Tag (nur HR, nur flexible Modelle)
+  const [credit, setCredit] = useState<CreditState>(NO_CREDIT)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -53,6 +76,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
     setScope(absence?.duration_minutes != null ? 'HOURS' : absence?.half_day ? 'HALF' : 'FULL')
     setHours(absence?.duration_minutes != null ? String(absence.duration_minutes / 60).replace('.', ',') : '')
     setSubstituteId(absence?.substitute_employee_id ? String(absence.substitute_employee_id) : '')
+    setCredit(creditFromAbsence(absence))
     setError(null)
   }, [open, absence])
 
@@ -73,6 +97,23 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
   const overlaps = (overlapsQuery.data ?? []).filter((overlap) => overlap.employee_id !== employeeId)
   const durationMinutes = Math.round(Number(hours.replace(',', '.')) * 60)
   const hoursValid = durationMinutes >= 1 && durationMinutes <= 960
+  // Gutschrift je Tag: HR, Art mit Gutschrift, ganze/halbe Tage, höchstens ein Jahr, Modell im Zeitraum flexibel
+  const creditPossible =
+    !selfService && categoryHasCredit(selectedType?.category) && effectiveScope !== 'HOURS' && dateFrom <= dateTo
+  const proposalQuery = useAbsenceCreditProposalQuery(employeeId, dateFrom, dateTo, effectiveScope === 'HALF', open && creditPossible)
+  const creditDays = proposalQuery.data?.days ?? []
+  const showCredit = creditPossible && proposalQuery.data?.available === true
+  const creditValid = !showCredit || creditStateValid(credit, creditDays)
+
+  /** Nach dem Speichern der Abwesenheit: Gutschrift je Tag setzen bzw. wieder automatisch. */
+  async function saveCredit(absenceId: number, wasManual: boolean) {
+    if (!showCredit) return
+    if (credit.manual) {
+      await setCreditDays.mutateAsync({ absenceId, payload: { manual: true, days: creditPayloadDays(credit, creditDays) } })
+    } else if (wasManual) {
+      await setCreditDays.mutateAsync({ absenceId, payload: { manual: false, days: [] } })
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -84,7 +125,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
   async function save(splitVacation: boolean) {
     try {
       if (isEditMode) {
-        await updateAbsence.mutateAsync({
+        const updated = await updateAbsence.mutateAsync({
           absenceId: absence.id,
           payload: {
             absence_type_id: Number(effectiveTypeId),
@@ -99,8 +140,9 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
             split_vacation: splitVacation,
           },
         })
+        await saveCredit(updated.id, updated.credit_manual ?? false)
       } else {
-        await createAbsence.mutateAsync({
+        const created = await createAbsence.mutateAsync({
           employee_id: employeeId,
           absence_type_id: Number(effectiveTypeId),
           date_from: dateFrom,
@@ -111,6 +153,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
           ...(effectiveSubstituteId ? { substitute_employee_id: Number(effectiveSubstituteId) } : {}),
           split_vacation: splitVacation,
         })
+        await saveCredit(created.id, false)
       }
       onOpenChange(false)
     } catch (err) {
@@ -131,7 +174,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
     }
   }
 
-  const isSubmitting = createAbsence.isPending || updateAbsence.isPending
+  const isSubmitting = createAbsence.isPending || updateAbsence.isPending || setCreditDays.isPending
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -273,12 +316,13 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
               onChange={(event) => setNote(event.target.value)}
             />
           </div>
+          {showCredit && <AbsenceCreditDays days={creditDays} state={credit} onChange={setCredit} />}
           {error && <p className="text-sm text-red-600">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Abbrechen
             </Button>
-            <Button type="submit" disabled={isSubmitting || !effectiveTypeId || (effectiveScope === 'HOURS' && !hoursValid)}>
+            <Button type="submit" disabled={isSubmitting || !effectiveTypeId || (effectiveScope === 'HOURS' && !hoursValid) || !creditValid}>
               {isSubmitting ? 'Speichern…' : 'Speichern'}
             </Button>
           </DialogFooter>

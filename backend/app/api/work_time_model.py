@@ -33,6 +33,7 @@ from app.services.audit_service import log_action
 from app.services.shift_planning_service import (
     check_max_daily_working_time,
     check_rest_period_for_default,
+    is_flexible_monthly,
     version_target,
 )
 from app.services.scope_service import ensure_employee_visible
@@ -278,6 +279,11 @@ def _describe_target(default: EmployeeDefaultShift, template: ShiftTemplate | No
         )
     total, period = version_target(default, template)
     if default.flexible:
+        if is_flexible_monthly(default):
+            # Flexibel mit festen Monatsstunden: nur der Monatswert, keine festen Tage.
+            return dict(
+                weekly_minutes=None, daily_minutes=None, weekdays=[], day_minutes=None, flexible=True, monthly_minutes=total
+            )
         return dict(weekly_minutes=total, daily_minutes=None, weekdays=[], day_minutes=None, flexible=True)
     rotation = default.rotation_weeks
     if rotation is not None:
@@ -327,7 +333,7 @@ def _days_only_label(payload: WorkTimeModelInput) -> str:
         cap = f", Monatsgrenze {payload.monthly_cap_hours:g} h" if payload.monthly_cap_hours else ""
         return f"nach Aufwand ohne Soll{cap}"
     if payload.flexible:
-        return "flexibel ohne feste Tage"
+        return "flexibel ohne feste Tage" + (" (Monatsstunden)" if payload.monthly_hours is not None else "")
     if payload.rotation_minutes is not None:
         weeks = "; ".join(
             f"Woche {index}: " + (", ".join(f"{_WEEKDAY_LABELS[d]} {m / 60:g} h" for d, m in enumerate(week) if m > 0) or "frei")

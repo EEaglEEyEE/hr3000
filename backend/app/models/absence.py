@@ -1,7 +1,7 @@
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -91,6 +91,10 @@ class Absence(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # Aktueller Schritt der Genehmigungskette (1 = erster), siehe app/services/approval_service.py
     approval_step: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    # Gutschrift je Tag von HR festgelegt (nur flexible Modelle): True = für jeden Tag der Abwesenheit
+    # gilt die Gutschrift aus AbsenceCreditDay, Tage ohne Eintrag zählen 0 – die automatische Gutschrift
+    # (Wochen- bzw. Monatssoll anteilig) entfällt dann ganz. Siehe app/services/absence_credit_service.py.
+    credit_manual: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class AbsenceApproval(Base):
@@ -108,3 +112,17 @@ class AbsenceApproval(Base):
     approved: Mapped[bool] = mapped_column(Boolean)
     note: Mapped[str | None] = mapped_column(String(300), nullable=True)
     decided_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class AbsenceCreditDay(Base):
+    """Von HR festgelegte Gutschrift einer Abwesenheit an einem Tag (Minuten) – nur wirksam, solange die
+    Abwesenheit credit_manual hat und der Mitarbeiter an diesem Tag ein flexibles Modell hat. Mandant
+    über die Abwesenheit (absence -> employee)."""
+
+    __tablename__ = "absence_credit_days"
+    __table_args__ = (UniqueConstraint("absence_id", "date", name="uq_absence_credit_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    absence_id: Mapped[int] = mapped_column(ForeignKey("absences.id", ondelete="CASCADE"), index=True)
+    date: Mapped[date] = mapped_column(Date)
+    minutes: Mapped[int] = mapped_column(Integer)

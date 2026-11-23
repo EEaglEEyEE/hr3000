@@ -36,6 +36,9 @@ class OpenDayResponse(BaseModel):
     # Nur beim Hinweis "Wochensoll nicht erreicht" (flexibles Modell): Soll und Ist der abgerechneten Woche
     week_target_minutes: int | None = None
     week_actual_minutes: int | None = None
+    # Nur beim Hinweis "Monatssoll nicht erreicht" (flexibel mit festen Monatsstunden): Soll und Ist des Monats
+    month_target_minutes: int | None = None
+    month_actual_minutes: int | None = None
 
 
 class MonthlyCapRow(BaseModel):

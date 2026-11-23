@@ -19,6 +19,11 @@ from app.models import (
     Employee,
 )
 from app.schemas.absence import (
+    MAX_CREDIT_DAYS,
+    AbsenceCreditDay,
+    AbsenceCreditDaysRequest,
+    AbsenceCreditProposalDay,
+    AbsenceCreditProposalResponse,
     AbsenceCreateRequest,
     AbsenceDecideRequest,
     AbsenceResponse,
@@ -37,7 +42,7 @@ from app.services.notification_service import (
 )
 from app.services.settings_service import get_or_create_settings
 from app.services.scope_service import ensure_employee_visible, visible_employee_ids
-from app.services import approval_service, webhook_service
+from app.services import absence_credit_service, approval_service, webhook_service
 from app.services.document_service import store_document
 from app.services.leave_service import leave_balance
 from app.services.period_service import ensure_range_open
@@ -114,6 +119,7 @@ async def _responses(db: AsyncSession, absences: list[Absence]) -> list[AbsenceR
     if ids:
         rows = await db.execute(select(Employee.id, Employee.first_name, Employee.last_name).where(Employee.id.in_(ids)))
         names = {row.id: f"{row.first_name} {row.last_name}" for row in rows}
+    credits = await absence_credit_service.credit_days_of(db, [a.id for a in absences if a.credit_manual])
     responses = []
     for a in absences:
         waiting = None
@@ -122,7 +128,11 @@ async def _responses(db: AsyncSession, absences: list[Absence]) -> list[AbsenceR
             waiting = await approval_service.waiting_for(db, a, employee) if employee is not None else None
         responses.append(
             AbsenceResponse.model_validate(a).model_copy(
-                update={"substitute_name": names.get(a.substitute_employee_id or 0), "waiting_for": waiting}
+                update={
+                    "substitute_name": names.get(a.substitute_employee_id or 0),
+                    "waiting_for": waiting,
+                    "credit_days": [AbsenceCreditDay.model_validate(row) for row in credits.get(a.id, [])],
+                }
             )
         )
     return responses
@@ -248,26 +258,29 @@ async def _resolve_full_day_overlap(
         after = (date_to + timedelta(days=1), vacation.date_to) if vacation.date_to > date_to else None
         if before is None and after is None:
             await unlink_absence(db, vacation.id)
+            await absence_credit_service.delete_credit_days(db, vacation.id)
             await db.delete(vacation)
             continue
         first, second = (before, after) if before is not None else (after, None)
         vacation.date_from, vacation.date_to = first
         vacation.note = note[:400]
         if second is not None:
-            db.add(
-                Absence(
-                    employee_id=vacation.employee_id,
-                    type=vacation.type,
-                    absence_type_id=vacation.absence_type_id,
-                    date_from=second[0],
-                    date_to=second[1],
-                    half_day=False,
-                    duration_minutes=None,
-                    created_by_account_id=vacation.created_by_account_id,
-                    note=note[:400],
-                    approval_status=vacation.approval_status,
-                )
+            rest = Absence(
+                employee_id=vacation.employee_id,
+                type=vacation.type,
+                absence_type_id=vacation.absence_type_id,
+                date_from=second[0],
+                date_to=second[1],
+                half_day=False,
+                duration_minutes=None,
+                created_by_account_id=vacation.created_by_account_id,
+                note=note[:400],
+                approval_status=vacation.approval_status,
             )
+            db.add(rest)
+            # Festgelegte Gutschrift je Tag wandert für den zweiten Teil mit.
+            await absence_credit_service.move_credit_days(db, vacation, rest)
+        await absence_credit_service.fit_credit_to_absence(db, vacation)
     await db.flush()
 
 
@@ -621,6 +634,8 @@ async def update_absence(
         except AppError:
             await db.rollback()
             raise
+    # Festgelegte Gutschrift je Tag an den neuen Zeitraum bzw. die neue Art anpassen.
+    await absence_credit_service.fit_credit_to_absence(db, absence)
     await invalidate_balance(db, absence.employee_id, min(old_from, absence.date_from))
     if substitute_changed and employee is not None:
         await _notify_substitute(db, actor.tenant_id, absence, employee)
@@ -693,5 +708,88 @@ async def delete_absence(
     await invalidate_balance(db, absence.employee_id, absence.date_from)
 
     await unlink_absence(db, absence.id)
+    await absence_credit_service.delete_credit_days(db, absence.id)
     await db.delete(absence)
     await db.commit()
+
+
+@router.get("/employees/{employee_id}/absence-credit-proposal", response_model=AbsenceCreditProposalResponse)
+async def get_absence_credit_proposal(
+    employee_id: int,
+    date_from: date = Query(alias="from"),
+    date_to: date = Query(alias="to"),
+    half_day: bool = Query(default=False),
+    actor: Actor = Depends(get_current_hr_principal),
+    db: AsyncSession = Depends(get_db),
+) -> AbsenceCreditProposalResponse:
+    """Tage eines Abwesenheitszeitraums mit der automatischen Gutschrift – Vorschlag für „Gutschrift je Tag“
+    (nur HR/Führungskräfte mit Zugriff auf den Mitarbeiter). available = mindestens ein Tag mit flexiblem
+    Modell."""
+    if date_to < date_from or (date_to - date_from).days + 1 > MAX_CREDIT_DAYS:
+        raise AppError(400, "INVALID_RANGE", "Bitte einen Zeitraum von höchstens einem Jahr angeben.")
+    employee = await db.get(Employee, employee_id)
+    if employee is None or employee.tenant_id != actor.tenant_id:
+        raise AppError(404, "EMPLOYEE_NOT_FOUND", "Mitarbeiter nicht gefunden.")
+    await ensure_employee_visible(db, actor, employee)
+    days = await absence_credit_service.proposal(db, employee, date_from, date_to, half_day)
+    return AbsenceCreditProposalResponse(
+        available=any(day.flexible for day in days),
+        days=[
+            AbsenceCreditProposalDay(
+                date=day.date,
+                flexible=day.flexible,
+                holiday=day.holiday,
+                automatic_minutes=day.automatic_minutes,
+                suggested_minutes=day.suggested_minutes,
+            )
+            for day in days
+        ],
+    )
+
+
+@router.put("/absences/{absence_id}/credit-days", response_model=AbsenceResponse)
+async def set_absence_credit_days(
+    absence_id: int,
+    payload: AbsenceCreditDaysRequest,
+    actor: Actor = Depends(get_current_hr_principal),
+    db: AsyncSession = Depends(get_db),
+) -> AbsenceResponse:
+    """Gutschrift je Tag einer Abwesenheit festlegen (flexible Modelle) bzw. wieder automatisch – wer
+    Abwesenheiten dieses Mitarbeiters bearbeiten darf; Mitarbeiter selbst nicht. Siehe
+    app/services/absence_credit_service.py."""
+    absence = await _get_absence_in_tenant(db, absence_id, actor.tenant_id)
+    employee = await db.get(Employee, absence.employee_id)
+    if employee is None:
+        raise AppError(404, "EMPLOYEE_NOT_FOUND", "Mitarbeiter nicht gefunden.")
+    await ensure_employee_visible(db, actor, employee)
+    await ensure_range_open(db, absence.employee_id, absence.date_from, absence.date_to)
+    was_manual = absence.credit_manual
+    await absence_credit_service.set_credit_days(
+        db, employee, absence, payload.manual, [(day.date, day.minutes) for day in payload.days]
+    )
+    if payload.manual:
+        total = sum(day.minutes for day in payload.days)
+        detail = (
+            f"Gutschrift je Tag festgelegt für {employee.first_name} {employee.last_name} "
+            f"({absence.date_from:%d.%m.%Y}–{absence.date_to:%d.%m.%Y}): {len(payload.days)} Tage, "
+            f"{total // 60}:{total % 60:02d} Std."
+        )
+    else:
+        detail = (
+            f"Gutschrift wieder automatisch für {employee.first_name} {employee.last_name} "
+            f"({absence.date_from:%d.%m.%Y}–{absence.date_to:%d.%m.%Y})"
+        )
+    if payload.manual or was_manual:
+        log_action(
+            db,
+            tenant_id=actor.tenant_id,
+            actor_account_id=actor.account_id,
+            action=AuditAction.ABSENCE_CREDIT_CHANGED,
+            entity_type="absence",
+            entity_id=absence.id,
+            detail=detail,
+        )
+        await invalidate_balance(db, absence.employee_id, absence.date_from)
+    await db.commit()
+    await db.refresh(absence)
+    return (await _responses(db, [absence]))[0]

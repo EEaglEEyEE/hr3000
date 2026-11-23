@@ -78,6 +78,8 @@ type DaysKind = 'fixed' | 'flex' | 'onDemand'
 // Soll bei festen Tagen: Wochenstunden (gleichmäßig oder je Wochentag), festes Monatssoll oder ein
 // mehrwöchiger Turnus (2–4 Wochen mit Stunden je Wochentag, wiederholt sich fortlaufend).
 type Period = 'week' | 'month' | 'rotation'
+// Soll beim flexiblen Modell: Wochenstunden (Abrechnung je Woche) oder feste Monatsstunden (je Kalendermonat).
+type FlexPeriod = 'week' | 'month'
 
 const ROTATION_MIN_WEEKS = 2
 const ROTATION_MAX_WEEKS = 4
@@ -138,6 +140,7 @@ export function WorkTimeModelForm({
 
   const [daysKind, setDaysKind] = useState<DaysKind>('fixed')
   const [period, setPeriod] = useState<Period>('week')
+  const [flexPeriod, setFlexPeriod] = useState<FlexPeriod>('week')
   const [perDay, setPerDay] = useState(false)
   const [weeklyHours, setWeeklyHours] = useState('40')
   const [weekdays, setWeekdays] = useState<number[]>(WORKWEEK)
@@ -172,7 +175,9 @@ export function WorkTimeModelForm({
     daysKind === 'onDemand'
       ? 'onDemand'
       : daysKind === 'flex'
-        ? 'flex'
+        ? flexPeriod === 'month'
+          ? 'flexMonthly'
+          : 'flex'
         : period === 'month'
           ? 'monthly'
           : period === 'rotation'
@@ -206,7 +211,7 @@ export function WorkTimeModelForm({
         ? dailyValid
         : mode === 'rotation'
         ? rotationValid
-        : mode === 'monthly'
+        : mode === 'monthly' || mode === 'flexMonthly'
           ? monthlyHours.trim() !== '' && Number.isFinite(monthly) && monthly > 0 && monthly <= 260
           : Number.isFinite(hours) && hours > 0 && hours <= 60
   const breakMinutesNumber = Number(breakMinutes)
@@ -337,6 +342,12 @@ export function WorkTimeModelForm({
       setCapHours(source.monthly_cap_minutes ? decimal(source.monthly_cap_minutes / 60) : '')
       return
     }
+    if (source.monthly_minutes != null && source.flexible) {
+      setDaysKind('flex')
+      setFlexPeriod('month')
+      setMonthlyHours(decimal(source.monthly_minutes / 60))
+      return
+    }
     if (source.monthly_minutes != null) {
       setDaysKind('fixed')
       setPeriod('month')
@@ -359,6 +370,7 @@ export function WorkTimeModelForm({
       setDailyHours(source.day_minutes.map((m) => (m > 0 ? decimal(m / 60) : '')))
     }
     setDaysKind(source.flexible ? 'flex' : 'fixed')
+    setFlexPeriod('week')
     setPeriod('week')
     setPerDay(!!source.uneven)
   }
@@ -376,6 +388,8 @@ export function WorkTimeModelForm({
         ? { monthly_hours: monthly, weekdays, flexible: false, on_demand: false }
         : mode === 'rotation'
         ? { rotation_weeks: parsedRotation, rotation_start: rotationStart || null, flexible: false, on_demand: false }
+        : mode === 'flexMonthly'
+        ? { monthly_hours: monthly, flexible: true, on_demand: false }
         : mode === 'flex'
           ? { weekly_hours: hours, flexible: true, on_demand: false }
           : { weekly_hours: hours, weekdays, flexible: false, on_demand: false }
@@ -473,6 +487,31 @@ export function WorkTimeModelForm({
         </fieldset>
       )}
 
+      {daysKind === 'flex' && (
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">Soll</legend>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {(
+              [
+                ['week', 'Wochenstunden'],
+                ['month', 'Monatsstunden (fest)'],
+              ] as const
+            ).map(([value, label]) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={flexPeriod === value ? 'default' : 'outline'}
+                aria-pressed={flexPeriod === value}
+                onClick={() => setFlexPeriod(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {mode === 'onDemand' && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cap-hours">Monatsgrenze in Stunden (optional, z. B. für Minijob)</Label>
@@ -500,7 +539,27 @@ export function WorkTimeModelForm({
           <p className="text-sm text-slate-500">
             Kein Tagessoll und keine festen Arbeitstage: abgerechnet wird je Woche (Soll = Wochenstunden). An keinem Tag gilt
             eine Stempelung als „außerplanmäßig“ oder ein Tag als „fehlt“. Urlaub/Feiertage an Mo–Fr werden mit Wochenstunden ÷ 5
-            gutgeschrieben.
+            gutgeschrieben; je Abwesenheit lässt sich die Gutschrift auch tageweise festlegen.
+          </p>
+        </div>
+      )}
+
+      {mode === 'flexMonthly' && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="flex-monthly-hours">Monatsstunden</Label>
+          <Input
+            id="flex-monthly-hours"
+            inputMode="decimal"
+            className="w-32"
+            placeholder="z. B. 108,5"
+            value={monthlyHours}
+            onChange={(event) => setMonthlyHours(event.target.value)}
+          />
+          <p className="text-sm text-slate-500">
+            Kein Tagessoll und keine festen Arbeitstage: jeder Monat hat genau diese Stunden, egal wie lang er ist. Abgerechnet
+            wird je Kalendermonat (bei Eintritt oder Austritt im Monat anteilig nach Kalendertagen). Urlaub/Feiertage an Mo–Fr
+            werden mit Monatsstunden ÷ Werktage (Mo–Fr) des Monats gutgeschrieben; je Abwesenheit lässt sich die Gutschrift
+            auch tageweise festlegen.
           </p>
         </div>
       )}
@@ -1101,6 +1160,23 @@ function CurrentModel({ model }: { model: WorkTimeModel }) {
           {model.monthly_cap_minutes
             ? ` Monatsgrenze ${formatHours(model.monthly_cap_minutes)} Std. – ab 90 % erscheint ein Hinweis unter „Zu klären“.`
             : ' Keine Monatsgrenze hinterlegt.'}
+        </p>
+      </div>
+    )
+  }
+  if (model.monthly_minutes != null && model.flexible) {
+    const weekdaysThisMonth = workdaysInMonth(new Date(), WORKWEEK)
+    return (
+      <div className="mt-3 flex flex-col gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="text-2xl font-semibold text-slate-900">{formatHours(model.monthly_minutes)} Std.</span>
+          <span className="text-slate-500">pro Monat</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Flexibel ohne feste Tage</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Monatsstunden (fest)</span>
+        </div>
+        <p className="text-slate-500">
+          Keine festen Arbeitstage – abgerechnet wird je Kalendermonat, jeder Monat hat genau dieses Soll. Feiertage und
+          Abwesenheiten Mo–Fr zählen diesen Monat mit {formatHours(Math.round(model.monthly_minutes / weekdaysThisMonth))} Std.
         </p>
       </div>
     )

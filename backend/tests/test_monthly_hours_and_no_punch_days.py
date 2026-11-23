@@ -100,9 +100,9 @@ async def test_monthly_hours_validation(client: AsyncClient, db_session: AsyncSe
     # 200 Std. an einem Wochentag = bis zu 50 Std. je Tag (§3 ArbZG)
     r = await client.put(url, headers=admin, json={"monthly_hours": 200, "weekdays": [0], "valid_from": "2026-02-01"})
     assert r.status_code == 400 and r.json()["code"] == "MAX_DAILY_WORKING_TIME_EXCEEDED"
-    # flexibel + Monatsstunden, ohne Arbeitstage, unsinnige Werte
+    # ohne Arbeitstage, unsinnige Werte (flexibel + Monatsstunden ist seit 23.11.2026 erlaubt, siehe
+    # test_flexible_monthly.py)
     for payload in (
-        {"monthly_hours": 100, "flexible": True},
         {"monthly_hours": 100},
         {"monthly_hours": 0, "weekdays": [0]},
         {"monthly_hours": 999, "weekdays": [0, 1, 2, 3, 4]},

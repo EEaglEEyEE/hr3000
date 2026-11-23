@@ -7,6 +7,9 @@ export type Absence = components['schemas']['AbsenceResponse']
 export type AbsenceCreateRequest = components['schemas']['AbsenceCreateRequest']
 export type AbsenceUpdateRequest = components['schemas']['AbsenceUpdateRequest']
 export type AbsenceDecideRequest = components['schemas']['AbsenceDecideRequest']
+export type AbsenceCreditDaysRequest = components['schemas']['AbsenceCreditDaysRequest']
+export type AbsenceCreditProposal = components['schemas']['AbsenceCreditProposalResponse']
+export type AbsenceCreditProposalDay = components['schemas']['AbsenceCreditProposalDay']
 
 export function usePendingAbsencesQuery(enabled = true) {
   return useQuery({
@@ -149,6 +152,35 @@ export function useDeleteAbsenceMutation(employeeId: number) {
         throw new Error('Löschen fehlgeschlagen.')
       }
     },
+    onSuccess: invalidate,
+  })
+}
+
+/** Tage eines Abwesenheitszeitraums mit der automatischen Gutschrift (flexible Modelle, nur HR). */
+export function useAbsenceCreditProposalQuery(employeeId: number, from: string, to: string, halfDay: boolean, enabled: boolean) {
+  return useQuery({
+    queryKey: ['employees', employeeId, 'absence-credit-proposal', from, to, halfDay],
+    enabled: enabled && Boolean(from) && Boolean(to) && from <= to,
+    queryFn: async () =>
+      unwrap(
+        await apiClient.GET('/employees/{employee_id}/absence-credit-proposal', {
+          params: { path: { employee_id: employeeId }, query: { from, to, half_day: halfDay } },
+        }),
+      ),
+  })
+}
+
+/** Gutschrift je Tag einer Abwesenheit festlegen bzw. wieder automatisch (ändert Saldo und Kalender). */
+export function useSetAbsenceCreditDaysMutation(employeeId: number) {
+  const invalidate = useInvalidateAbsences(employeeId)
+  return useMutation({
+    mutationFn: async ({ absenceId, payload }: { absenceId: number; payload: AbsenceCreditDaysRequest }) =>
+      unwrap(
+        await apiClient.PUT('/absences/{absence_id}/credit-days', {
+          params: { path: { absence_id: absenceId } },
+          body: payload,
+        }),
+      ),
     onSuccess: invalidate,
   })
 }

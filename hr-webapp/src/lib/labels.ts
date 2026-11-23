@@ -81,6 +81,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   PUNCH_DELETED: 'Stempelung gelöscht',
   EMPLOYEE_HR_ROLE_CHANGED: 'HR-Rolle geändert',
   ABSENCE_DECIDED: 'Urlaubsantrag entschieden',
+  ABSENCE_CREDIT_CHANGED: 'Gutschrift je Abwesenheitstag geändert',
   EMPLOYEE_CREATED: 'Mitarbeiter angelegt',
   SETTINGS_CHANGED: 'Einstellungen geändert',
   HR_USER_CREATED: 'HR-Nutzer angelegt',
@@ -247,10 +248,14 @@ export const DAY_FLAG_LABELS: Record<string, string> = {
   EARLY_LEAVE: 'Zu früh gegangen (vor Schicht-/Kernzeitende)',
   OUTSIDE_FLEX_FRAME: 'Außerhalb der Gleitzeit-Rahmenzeit gestempelt',
   WEEKLY_TARGET_MISSED: 'Wochensoll nicht erreicht (flexibles Modell)',
+  MONTHLY_TARGET_MISSED: 'Monatssoll nicht erreicht (flexibles Modell)',
 }
 
 /** Hinweis am Abrechnungstag einer Woche (Modell „Flexibel ohne feste Tage“), siehe Backend DayFlag. */
 export const WEEKLY_TARGET_MISSED = 'WEEKLY_TARGET_MISSED'
+/** Hinweis am Monatsende (flexibles Modell mit festen Monatsstunden) – gilt mit demselben Schalter wie
+ * „Wochensoll nicht erreicht“, daher keine eigene Einstellung. */
+export const MONTHLY_TARGET_MISSED = 'MONTHLY_TARGET_MISSED'
 
 /** Status wie in der Personalakte (aus Eintritt/Austritt, Aktiv und Elternzeit/Pflegezeit). */
 export const EMPLOYMENT_STATUS_LABELS: Record<string, string> = {

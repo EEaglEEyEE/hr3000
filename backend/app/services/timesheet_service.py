@@ -10,6 +10,7 @@ from app.errors import AppError
 from app.models import (
     UNPAID_CATEGORIES,
     Absence,
+    AbsenceCreditDay,
     AbsenceTypeDefinition,
     AppSettings,
     BalanceAdjustment,
@@ -35,7 +36,12 @@ from app.schemas.break_rule import fixed_break_windows
 from app.schemas.core_time import parse_core_time_days, parse_day_windows
 from app.services.absence_type_service import CATEGORY_LABELS, absence_day_values
 from app.services.holiday_service import half_holiday_for_location, is_holiday_for_location
-from app.services.shift_planning_service import MAX_DAILY_WORKING_MINUTES, EffectiveDayPlan, resolve_effective_shift
+from app.services.shift_planning_service import (
+    MAX_DAILY_WORKING_MINUTES,
+    EffectiveDayPlan,
+    is_flexible_monthly,
+    resolve_effective_shift,
+)
 
 
 @dataclass
@@ -76,6 +82,9 @@ class DayCalculation:
     # Flexibler Tag, den der Mandant nicht melden lässt (AppSettings.report_flexible_days aus): nie
     # "offen", außer mit dem Hinweis "Wochensoll nicht erreicht" (siehe needs_review).
     review_exempt: bool = False
+    # Tag eines flexiblen Modells mit festen Monatsstunden: flexible_share ist dann Monatssoll / Tage des
+    # Monats, abgerechnet wird je Kalendermonat (siehe rebuild_balance, flexible_month).
+    flexible_monthly: bool = False
 
 
 class DayFlag:
@@ -92,6 +101,11 @@ class DayFlag:
     # Flexibles Modell: die abgerechnete Woche blieb unter dem Wochensoll – steht am Abrechnungstag
     # (Sonntag bzw. letzter Beschäftigungstag), auch ohne Stempelung an diesem Tag.
     WEEKLY_TARGET_MISSED = "WEEKLY_TARGET_MISSED"
+    # Flexibles Modell mit festen Monatsstunden: der abgerechnete Monat blieb unter dem Monatssoll – steht am
+    # letzten Tag des Monats (bzw. letzten Beschäftigungstag). Kein eigener Schalter: gilt mit dem Schalter
+    # von WEEKLY_TARGET_MISSED („Wochen-/Monatssoll nicht erreicht“) und ab weekly_target_from, daher nicht
+    # in DAY_FLAGS.
+    MONTHLY_TARGET_MISSED = "MONTHLY_TARGET_MISSED"
 
 
 DAY_FLAGS = [
@@ -193,6 +207,9 @@ async def calculate_day(
                 week = await flexible_week(db, employee, work_date, tz, calculation)
                 if week is not None and week.actual_minutes < week.target_minutes:
                     calculation.flags.append(DayFlag.WEEKLY_TARGET_MISSED)
+                month = await flexible_month(db, employee, work_date, tz, calculation)
+                if month is not None and month.actual_minutes < month.target_minutes:
+                    calculation.flags.append(DayFlag.MONTHLY_TARGET_MISSED)
     return calculation
 
 
@@ -251,7 +268,67 @@ async def flexible_week(
             if current == day and day_calculation is not None
             else await _calculate_day_core(db, employee, current, tz)
         )
-        if calc.flexible_share:
+        if calc.flexible_share and not calc.flexible_monthly:
+            target += calc.flexible_share
+            actual += calc.actual_minutes or 0
+        current += timedelta(days=1)
+    if not target:
+        return None
+    return FlexibleWeek(round(target), actual)
+
+
+def days_in_month(day: date) -> int:
+    return calendar.monthrange(day.year, day.month)[1]
+
+
+def weekdays_in_month(day: date) -> int:
+    """Zahl der Tage Mo–Fr im Kalendermonat von day (Feiertage zählen mit, wie beim festen Monatssoll)."""
+    first_weekday, length = calendar.monthrange(day.year, day.month)
+    return sum(1 for offset in range(length) if (first_weekday + offset) % 7 < 5)
+
+
+async def _has_flexible_monthly(db: AsyncSession, employee_id: int, first: date, last: date) -> bool:
+    versions = (
+        await db.execute(
+            select(EmployeeDefaultShift).where(
+                EmployeeDefaultShift.employee_id == employee_id, EmployeeDefaultShift.valid_from <= last
+            )
+        )
+    ).scalars().all()
+    return any(is_flexible_monthly(v) and (v.valid_to is None or v.valid_to >= first) for v in versions)
+
+
+async def flexible_month(
+    db: AsyncSession, employee: Employee, day: date, tz: ZoneInfo, day_calculation: DayCalculation | None = None
+) -> FlexibleWeek | None:
+    """Soll und Ist des Monats eines flexiblen Modells mit festen Monatsstunden, der an `day` abgerechnet
+    wird – None, wenn `day` kein Abrechnungstag ist. Gegenstück zu flexible_week, dieselbe Rechnung wie in
+    rebuild_balance: abgerechnet wird am letzten Tag des Kalendermonats bzw. am letzten Beschäftigungstag
+    und erst, wenn der Tag vorbei ist; es zählen die Tage des Monats mit Monatssoll (frühestens ab
+    Kontobeginn), Soll = Summe der Tagesanteile (Monatssoll / Kalendertage), Ist = Summe der Tages-Ist-Zeiten."""
+    if not employee.time_tracking:
+        return None
+    if employee.termination_date is not None and day > employee.termination_date:
+        return None
+    if day != _month_end(day) and day != employee.termination_date:
+        return None
+    if day >= today_in(tz):
+        return None
+    start = await balance_start(db, employee)
+    if start is None or day < start:
+        return None
+    first = max(start, day.replace(day=1))
+    if not await _has_flexible_monthly(db, employee.id, first, day):
+        return None
+    target, actual = 0.0, 0
+    current = first
+    while current <= day:
+        calc = (
+            day_calculation
+            if current == day and day_calculation is not None
+            else await _calculate_day_core(db, employee, current, tz)
+        )
+        if calc.flexible_share and calc.flexible_monthly:
             target += calc.flexible_share
             actual += calc.actual_minutes or 0
         current += timedelta(days=1)
@@ -362,14 +439,16 @@ async def _punctuality_flags(
 
 
 async def _resolve_flexible_day(
-    db: AsyncSession, employee: Employee, work_date: date, tz: ZoneInfo, day_punches: list[Punch], weekly_minutes: int,
+    db: AsyncSession, employee: Employee, work_date: date, tz: ZoneInfo, day_punches: list[Punch], day_credit: float,
     credit_factor: float = 1.0,
 ) -> DayCalculation:
     """Aushilfe ohne feste Tage: kein Tagessoll, nie "fehlt"/"außerplanmäßig". Feiertage und
-    genehmigte Abwesenheiten an Mo–Fr werden mit Wochensoll / 5 gutgeschrieben (6 Wochen Urlaub
-    = 6 Wochensolls)."""
+    genehmigte Abwesenheiten an Mo–Fr werden mit day_credit gutgeschrieben: Wochensoll / 5 (6 Wochen
+    Urlaub = 6 Wochensolls) bzw. Monatssoll / Tage Mo–Fr des Monats. Hat eine Abwesenheit eine von HR
+    festgelegte Gutschrift je Tag (Absence.credit_manual), gilt für sie stattdessen diese – auch am
+    Wochenende, Tage ohne Eintrag zählen 0."""
     # credit_factor 0,5 an einem halben Feiertag (Abwesenheiten zählen dann halb).
-    credit = round(weekly_minutes / 5 * credit_factor) if work_date.weekday() < 5 else 0
+    credit = round(day_credit * credit_factor) if work_date.weekday() < 5 else 0
     worked, status = (await _pair_punches(db, employee, work_date, tz, day_punches)) if day_punches else (None, SummaryStatus.OPEN_MISSING_PUNCH)
     if await _is_holiday(db, employee, work_date):
         flags = [DayFlag.HOLIDAY_WORK] if day_punches else []
@@ -382,7 +461,7 @@ async def _resolve_flexible_day(
             work_date, credit + extra + (worked or 0), None, SummaryStatus.HOLIDAY, flags=flags, absence_label=label,
             credit_parts=_holiday_parts(credit, hours),
         )
-    absence_day = await _absence_day(db, employee, work_date)
+    absence_day = await _absence_day(db, employee, work_date, manual=True)
     if absence_day is not None:
         credited, _ = absence_day.values(None, credit)
         common = absence_day.fields()
@@ -424,7 +503,7 @@ async def _resolve_planned_day(
     if plan.flexible_weekly_minutes is not None:
         factor = 0.5 if half_holiday else 1.0
         calculation = await _resolve_flexible_day(
-            db, employee, work_date, tz, day_punches, plan.flexible_weekly_minutes, credit_factor=factor
+            db, employee, work_date, tz, day_punches, plan.flexible_weekly_minutes / 5, credit_factor=factor
         )
         calculation.flexible = True
         calculation.flexible_share = plan.flexible_weekly_minutes / 7
@@ -434,6 +513,25 @@ async def _resolve_planned_day(
                 calculation.flexible_share -= plan.flexible_weekly_minutes / 5 * factor * calculation.unpaid_portion
             if half_holiday:
                 calculation.flexible_share -= plan.flexible_weekly_minutes / 10
+        return calculation
+
+    if plan.flexible_monthly_minutes is not None:
+        # Flexibel mit festen Monatsstunden: jeder Kalendertag trägt Monatssoll / Tage des Monats (Summe =
+        # Monatssoll, egal wie lang der Monat ist); Feiertage/Abwesenheiten Mo–Fr werden mit Monatssoll /
+        # Tage Mo–Fr des Monats gutgeschrieben (wie beim festen Monatssoll), unbezahlte senken das Soll um
+        # diesen Tagesanteil, ein halber Feiertag um die Hälfte.
+        monthly = plan.flexible_monthly_minutes
+        factor = 0.5 if half_holiday else 1.0
+        day_credit = monthly / weekdays_in_month(work_date)
+        calculation = await _resolve_flexible_day(db, employee, work_date, tz, day_punches, day_credit, credit_factor=factor)
+        calculation.flexible = True
+        calculation.flexible_monthly = True
+        calculation.flexible_share = monthly / days_in_month(work_date)
+        if work_date.weekday() < 5:
+            if calculation.unpaid_portion:
+                calculation.flexible_share -= day_credit * factor * calculation.unpaid_portion
+            if half_holiday:
+                calculation.flexible_share -= day_credit / 2
         return calculation
 
     if plan.plan_exists and not plan.is_workday:
@@ -593,6 +691,9 @@ class AbsenceDay:
     label: str | None
     # Abwesenheiten mit genauer Dauer: (Abwesenheit, Minuten)
     durations: list[tuple[Absence, int]] = field(default_factory=list)
+    # Von HR festgelegte Gutschrift dieses Tages je Abwesenheit (Absence.id -> Minuten; nur flexible
+    # Modelle, siehe _absence_day(manual=True)) – ersetzt die automatische Gutschrift dieser Abwesenheit.
+    manual: dict[int, int] = field(default_factory=dict)
 
     @property
     def portion(self) -> float:
@@ -605,6 +706,9 @@ class AbsenceDay:
         credited = 0.0
         reduction = 0.0
         for absence, fraction in self.parts:
+            if absence.id in self.manual:
+                credited += self.manual[absence.id]
+                continue
             credit, target = absence_day_values(absence.type, target_minutes, credit_minutes)
             credited += (credit or 0) * fraction
             if target_minutes is not None and target is not None:
@@ -621,6 +725,10 @@ class AbsenceDay:
         """Gutschrift aus values() aufgeteilt nach Kategorie (Rundung so, dass die Summe stimmt)."""
         raw: dict[AbsenceType, float] = {}
         for absence, fraction in self.parts:
+            if absence.id in self.manual:
+                if self.manual[absence.id]:
+                    raw[absence.type] = raw.get(absence.type, 0.0) + self.manual[absence.id]
+                continue
             credit, _ = absence_day_values(absence.type, target_minutes, credit_minutes)
             if credit:
                 raw[absence.type] = raw.get(absence.type, 0.0) + credit * fraction
@@ -667,7 +775,23 @@ def describe_absence_parts(halves: list[Absence], durations: list[Absence], name
     )
 
 
-async def _absence_day(db: AsyncSession, employee: Employee, work_date: date) -> AbsenceDay | None:
+async def _manual_credits(db: AsyncSession, absences: list[Absence], work_date: date) -> dict[int, int]:
+    """Von HR festgelegte Gutschrift des Tages je Abwesenheit mit credit_manual (ohne Eintrag: 0)."""
+    ids = [a.id for a in absences if a.credit_manual]
+    if not ids:
+        return {}
+    credits = {absence_id: 0 for absence_id in ids}
+    rows = await db.execute(
+        select(AbsenceCreditDay.absence_id, AbsenceCreditDay.minutes).where(
+            AbsenceCreditDay.absence_id.in_(ids), AbsenceCreditDay.date == work_date
+        )
+    )
+    credits.update({absence_id: minutes for absence_id, minutes in rows.all()})
+    return credits
+
+
+async def _absence_day(db: AsyncSession, employee: Employee, work_date: date, manual: bool = False) -> AbsenceDay | None:
+    """manual: von HR festgelegte Gutschriften je Tag berücksichtigen (nur flexible Modelle)."""
     absences = await _approved_absences_covering(db, employee.id, work_date)
     if not absences:
         return None
@@ -676,7 +800,7 @@ async def _absence_day(db: AsyncSession, employee: Employee, work_date: date) ->
     # sonst höchstens zwei halbe Tage plus Stundenangaben – das Anlegen verhindert anderes
     # (siehe app/api/absences.py).
     if full:
-        return AbsenceDay([(full[0], 1.0)], None)
+        return AbsenceDay([(full[0], 1.0)], None, manual=await _manual_credits(db, full[:1], work_date) if manual else {})
     halves = [a for a in absences if a.half_day][:2]
     durations = [a for a in absences if a.duration_minutes is not None]
     names = await absence_type_names(db, [a.absence_type_id for a in halves + durations if a.absence_type_id])
@@ -684,6 +808,7 @@ async def _absence_day(db: AsyncSession, employee: Employee, work_date: date) ->
         [(a, 0.5) for a in halves],
         describe_absence_parts(halves, durations, names),
         [(a, a.duration_minutes) for a in durations],
+        manual=await _manual_credits(db, halves, work_date) if manual else {},
     )
 
 
@@ -752,7 +877,7 @@ def needs_review(
     (DayCalculation.review_exempt bzw. DailySummary.review_exempt) – offen ist er dann nur, wenn die
     Woche ihr Soll verfehlt hat. Dieser Hinweis steht am Abrechnungstag der Woche und macht ihn auch
     ohne Stempelung offen."""
-    week_missed = DayFlag.WEEKLY_TARGET_MISSED in flags
+    week_missed = DayFlag.WEEKLY_TARGET_MISSED in flags or DayFlag.MONTHLY_TARGET_MISSED in flags
     if exempt:
         return week_missed
     if status == SummaryStatus.ERROR:
@@ -1609,6 +1734,23 @@ async def rebuild_balance(db: AsyncSession, employee: Employee) -> None:
     report_no_punch_days = await reports_days_without_punches(db, locked.tenant_id)
     flex_target = 0.0  # Wochensoll-Anteile flexibler Tage der laufenden Woche
     flex_actual = 0
+    # Flexibel mit festen Monatsstunden: Monatssoll-Anteile des laufenden Kalendermonats. Beginnt die
+    # Neuberechnung mitten im Monat, kommen die Anteile der Tage davor (unverändert) aus einer Nachrechnung
+    # ohne Schreiben dazu – die Monatsabrechnung am Monatsende umfasst so immer den ganzen Monat.
+    flexm_target = 0.0
+    flexm_actual = 0
+    month_first = max(start, first.replace(day=1))
+    if month_first < first and any(
+        is_flexible_monthly(v) and v.valid_from < first and (v.valid_to is None or v.valid_to >= month_first)
+        for v in versions
+    ):
+        seed = month_first
+        while seed < first:
+            seeded = await _calculate_day_core(db, locked, seed, tz)
+            if seeded.flexible_share and seeded.flexible_monthly:
+                flexm_target += seeded.flexible_share
+                flexm_actual += seeded.actual_minutes or 0
+            seed += timedelta(days=1)
     day = first
     while day <= end:
         calc = await calculate_day(db, locked, day, tz)
@@ -1651,35 +1793,50 @@ async def rebuild_balance(db: AsyncSession, employee: Employee) -> None:
                 settled_minutes=settlement.settled,
             )
             db.add(day_row)
-        if calc.flexible_share:
+        if calc.flexible_share and not calc.flexible_monthly:
             flex_target += calc.flexible_share
             flex_actual += calc.actual_minutes or 0
+        if calc.flexible_share and calc.flexible_monthly:
+            flexm_target += calc.flexible_share
+            flexm_actual += calc.actual_minutes or 0
+
+        def settle(target: int, actual_total: int, row: OvertimeBalance | None) -> OvertimeBalance:
+            """Wochen- bzw. Monatsabrechnung verbuchen – bei Modellwechsel in die Tageszeile einrechnen."""
+            nonlocal running
+            delta = actual_total - target
+            running += settlement.book(day, delta)
+            if row is not None:
+                row.daily_target_minutes += target
+                row.daily_actual_minutes += actual_total
+                row.daily_delta_minutes += delta
+                row.running_balance_minutes = running
+                row.settled_minutes = settlement.settled
+                return row
+            row = OvertimeBalance(
+                employee_id=locked.id,
+                balance_date=day,
+                daily_target_minutes=target,
+                daily_actual_minutes=actual_total,
+                daily_delta_minutes=delta,
+                running_balance_minutes=running,
+                settled_minutes=settlement.settled,
+            )
+            db.add(row)
+            return row
+
         # Wochenabschluss für flexible Modelle: Sonntag (oder letzter Beschäftigungstag), nur wenn vorbei.
         if flex_target and (day.weekday() == 6 or day == end) and day < today:
-            target = round(flex_target)
-            delta = flex_actual - target
-            running += settlement.book(day, delta)
-            if day_row is not None:  # Modellwechsel in der Woche: in die Tageszeile einrechnen
-                day_row.daily_target_minutes += target
-                day_row.daily_actual_minutes += flex_actual
-                day_row.daily_delta_minutes += delta
-                day_row.running_balance_minutes = running
-                day_row.settled_minutes = settlement.settled
-            else:
-                db.add(
-                    OvertimeBalance(
-                        employee_id=locked.id,
-                        balance_date=day,
-                        daily_target_minutes=target,
-                        daily_actual_minutes=flex_actual,
-                        daily_delta_minutes=delta,
-                        running_balance_minutes=running,
-                        settled_minutes=settlement.settled,
-                    )
-                )
+            day_row = settle(round(flex_target), flex_actual, day_row)
             flex_target, flex_actual = 0.0, 0
         elif day.weekday() == 6:
             flex_target, flex_actual = 0.0, 0
+        # Monatsabschluss für flexible Monatsstunden: letzter Tag des Monats (oder letzter Beschäftigungstag).
+        month_last = day == _month_end(day)
+        if flexm_target and (month_last or day == end) and day < today:
+            day_row = settle(round(flexm_target), flexm_actual, day_row)
+            flexm_target, flexm_actual = 0.0, 0
+        elif month_last:
+            flexm_target, flexm_actual = 0.0, 0
         day += timedelta(days=1)
 
     locked.balance_through = min(end, yesterday)

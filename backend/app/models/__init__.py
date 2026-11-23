@@ -1,4 +1,4 @@
-from app.models.absence import SEPARATE_UNPAID_CATEGORIES, UNPAID_CATEGORIES, Absence, AbsenceApproval, AbsenceApprovalStatus, AbsenceType
+from app.models.absence import SEPARATE_UNPAID_CATEGORIES, UNPAID_CATEGORIES, Absence, AbsenceApproval, AbsenceApprovalStatus, AbsenceCreditDay, AbsenceType
 from app.models.absence_type_definition import AbsenceTypeDefinition
 from app.models.account import Account, HrRole
 from app.models.account_token import AccountToken, AccountTokenPurpose
@@ -78,6 +78,7 @@ __all__ = [
     "Absence",
     "AbsenceApproval",
     "AbsenceApprovalStatus",
+    "AbsenceCreditDay",
     "AbsenceType",
     "SEPARATE_UNPAID_CATEGORIES",
     "UNPAID_CATEGORIES",

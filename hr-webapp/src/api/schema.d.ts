@@ -1273,6 +1273,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/{employee_id}/absence-credit-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Absence Credit Proposal
+         * @description Tage eines Abwesenheitszeitraums mit der automatischen Gutschrift – Vorschlag für „Gutschrift je Tag“
+         *     (nur HR/Führungskräfte mit Zugriff auf den Mitarbeiter). available = mindestens ein Tag mit flexiblem
+         *     Modell.
+         */
+        get: operations["get_absence_credit_proposal_employees__employee_id__absence_credit_proposal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/absences/{absence_id}/credit-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Absence Credit Days
+         * @description Gutschrift je Tag einer Abwesenheit festlegen (flexible Modelle) bzw. wieder automatisch – wer
+         *     Abwesenheiten dieses Mitarbeiters bearbeiten darf; Mitarbeiter selbst nicht. Siehe
+         *     app/services/absence_credit_service.py.
+         */
+        put: operations["set_absence_credit_days_absences__absence_id__credit_days_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/absence-types": {
         parameters: {
             query?: never;
@@ -5285,6 +5329,56 @@ export interface components {
              */
             split_vacation: boolean;
         };
+        /**
+         * AbsenceCreditDay
+         * @description Von HR festgelegte Gutschrift einer Abwesenheit an einem Tag.
+         */
+        AbsenceCreditDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * AbsenceCreditDaysRequest
+         * @description Gutschrift je Tag festlegen (manual=True: genau die angegebenen Tage zählen, alle anderen Tage der
+         *     Abwesenheit 0) oder wieder der automatischen Gutschrift überlassen (manual=False, days leer).
+         */
+        AbsenceCreditDaysRequest: {
+            /** Manual */
+            manual: boolean;
+            /** Days */
+            days?: components["schemas"]["AbsenceCreditDay"][];
+        };
+        /**
+         * AbsenceCreditProposalDay
+         * @description Ein Tag im Zeitraum mit der automatischen Gutschrift (Vorschlag für die Gutschrift je Tag).
+         */
+        AbsenceCreditProposalDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Flexible */
+            flexible: boolean;
+            /** Holiday */
+            holiday: boolean;
+            /** Automatic Minutes */
+            automatic_minutes: number;
+            /** Suggested Minutes */
+            suggested_minutes: number;
+        };
+        /** AbsenceCreditProposalResponse */
+        AbsenceCreditProposalResponse: {
+            /** Available */
+            available: boolean;
+            /** Days */
+            days: components["schemas"]["AbsenceCreditProposalDay"][];
+        };
         /** AbsenceDecideRequest */
         AbsenceDecideRequest: {
             /** Approve */
@@ -5383,6 +5477,13 @@ export interface components {
             approval_step: number;
             /** Waiting For */
             waiting_for?: string | null;
+            /**
+             * Credit Manual
+             * @default false
+             */
+            credit_manual: boolean;
+            /** Credit Days */
+            credit_days?: components["schemas"]["AbsenceCreditDay"][];
         };
         /** AbsenceStatsEmployee */
         AbsenceStatsEmployee: {
@@ -6304,7 +6405,7 @@ export interface components {
          * AuditAction
          * @enum {string}
          */
-        AuditAction: "PUNCH_CORRECTED" | "PUNCH_DELETED" | "EMPLOYEE_HR_ROLE_CHANGED" | "ABSENCE_DECIDED" | "EMPLOYEE_CREATED" | "SETTINGS_CHANGED" | "HR_USER_CREATED" | "HR_USER_DELETED" | "TEAM_CREATED" | "TEAM_UPDATED" | "TEAM_DELETED" | "TENANT_ADMIN_EMAIL_CHANGED" | "EMPLOYEES_BULK_IMPORTED" | "EMPLOYEE_DATA_EXPORTED" | "EMPLOYEE_ANONYMIZED" | "EMPLOYEE_WORK_TIME_MODEL_SET" | "EMPLOYEE_PASSWORD_RESET" | "CONTRACT_CHANGED" | "COMPENSATION_CHANGED" | "COMPENSATION_VIEWED" | "DOCUMENT_UPLOADED" | "DOCUMENT_UPDATED" | "DOCUMENT_DELETED" | "DOCUMENT_ACCESSED" | "PERIOD_SUBMITTED" | "PERIOD_CONFIRMED" | "PERIOD_DISPUTED" | "PERIOD_CLOSED" | "PERIOD_REOPENED" | "CHECKLIST_STARTED" | "SURCHARGE_RULES_CHANGED" | "BALANCE_ADJUSTED" | "PUNCH_CORRECTION_DECIDED" | "EMPLOYEE_CARD_REGISTERED" | "EMPLOYEE_PIN_SET_AT_KIOSK" | "LOGIN" | "LEAVE_ADJUSTED" | "DEVICE_LOGIN_REJECTED" | "TWO_FACTOR_CHANGED" | "DEPARTMENT_CHANGED" | "PERSONAL_DATA_CHANGED" | "COST_CENTERS_CHANGED" | "ATTRIBUTE_CHANGED" | "DEVICE_ENROLLMENT" | "WHISTLE_OFFICER_CHANGED" | "WHISTLE_CASE_VIEWED" | "WHISTLE_CASE_CHANGED" | "WHISTLE_CASE_DELETED" | "REPORT_CHANGED" | "REPORT_RUN" | "REPORT_EXPORTED" | "RECRUITING_JOB_CHANGED" | "RECRUITING_APPLICATION_CHANGED" | "RECRUITING_ATTACHMENT_ACCESSED" | "RECRUITING_DELETED" | "ROLE_CHANGED" | "PAYROLL_RELEASED" | "PAYROLL_RELEASE_REVOKED" | "TIME_ENTRY_CREATED" | "TIME_ENTRY_DELETED" | "PROJECT_CHANGED" | "PAYROLL_ACCOUNTING_ACCESSED";
+        AuditAction: "PUNCH_CORRECTED" | "PUNCH_DELETED" | "EMPLOYEE_HR_ROLE_CHANGED" | "ABSENCE_DECIDED" | "EMPLOYEE_CREATED" | "SETTINGS_CHANGED" | "HR_USER_CREATED" | "HR_USER_DELETED" | "TEAM_CREATED" | "TEAM_UPDATED" | "TEAM_DELETED" | "TENANT_ADMIN_EMAIL_CHANGED" | "EMPLOYEES_BULK_IMPORTED" | "EMPLOYEE_DATA_EXPORTED" | "EMPLOYEE_ANONYMIZED" | "EMPLOYEE_WORK_TIME_MODEL_SET" | "EMPLOYEE_PASSWORD_RESET" | "CONTRACT_CHANGED" | "COMPENSATION_CHANGED" | "COMPENSATION_VIEWED" | "DOCUMENT_UPLOADED" | "DOCUMENT_UPDATED" | "DOCUMENT_DELETED" | "DOCUMENT_ACCESSED" | "PERIOD_SUBMITTED" | "PERIOD_CONFIRMED" | "PERIOD_DISPUTED" | "PERIOD_CLOSED" | "PERIOD_REOPENED" | "CHECKLIST_STARTED" | "SURCHARGE_RULES_CHANGED" | "BALANCE_ADJUSTED" | "PUNCH_CORRECTION_DECIDED" | "EMPLOYEE_CARD_REGISTERED" | "EMPLOYEE_PIN_SET_AT_KIOSK" | "LOGIN" | "LEAVE_ADJUSTED" | "DEVICE_LOGIN_REJECTED" | "TWO_FACTOR_CHANGED" | "DEPARTMENT_CHANGED" | "PERSONAL_DATA_CHANGED" | "COST_CENTERS_CHANGED" | "ATTRIBUTE_CHANGED" | "DEVICE_ENROLLMENT" | "WHISTLE_OFFICER_CHANGED" | "WHISTLE_CASE_VIEWED" | "WHISTLE_CASE_CHANGED" | "WHISTLE_CASE_DELETED" | "REPORT_CHANGED" | "REPORT_RUN" | "REPORT_EXPORTED" | "RECRUITING_JOB_CHANGED" | "RECRUITING_APPLICATION_CHANGED" | "RECRUITING_ATTACHMENT_ACCESSED" | "RECRUITING_DELETED" | "ROLE_CHANGED" | "PAYROLL_RELEASED" | "PAYROLL_RELEASE_REVOKED" | "TIME_ENTRY_CREATED" | "TIME_ENTRY_DELETED" | "PROJECT_CHANGED" | "PAYROLL_ACCOUNTING_ACCESSED" | "ABSENCE_CREDIT_CHANGED";
         /** AuditLogEntryResponse */
         AuditLogEntryResponse: {
             /** Id */
@@ -9263,6 +9364,10 @@ export interface components {
             week_target_minutes?: number | null;
             /** Week Actual Minutes */
             week_actual_minutes?: number | null;
+            /** Month Target Minutes */
+            month_target_minutes?: number | null;
+            /** Month Actual Minutes */
+            month_actual_minutes?: number | null;
         };
         /** OrgChartDepartment */
         OrgChartDepartment: {
@@ -9614,6 +9719,13 @@ export interface components {
             approval_step: number;
             /** Waiting For */
             waiting_for?: string | null;
+            /**
+             * Credit Manual
+             * @default false
+             */
+            credit_manual: boolean;
+            /** Credit Days */
+            credit_days?: components["schemas"]["AbsenceCreditDay"][];
             /** Team Overlaps */
             team_overlaps?: components["schemas"]["TeamOverlap"][];
             /** Remaining Vacation Days */
@@ -12619,6 +12731,9 @@ export interface components {
          *     ODER ein mehrwöchiger Turnus (rotation_weeks: 2–4 Wochen mit je 7 Werten Mo..So), der sich
          *     fortlaufend wiederholt. Feiertage und genehmigte Abwesenheiten werden mit dem Soll des jeweiligen
          *     Tages gutgeschrieben, Urlaubstage zählen nur an Arbeitstagen.
+         *
+         *     Flexibel (flexible=True, ohne feste Tage) mit Wochenstunden (weekly_hours, Abrechnung je Woche) ODER mit
+         *     festen Monatsstunden (monthly_hours, Abrechnung je Kalendermonat – jeder Monat hat genau dieses Soll).
          */
         WorkTimeModelInput: {
             /** Weekly Hours */
@@ -15555,6 +15670,76 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["Body_upload_absence_certificate_absences__absence_id__certificate_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_absence_credit_proposal_employees__employee_id__absence_credit_proposal_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                half_day?: boolean;
+            };
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceCreditProposalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_absence_credit_days_absences__absence_id__credit_days_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbsenceCreditDaysRequest"];
             };
         };
         responses: {

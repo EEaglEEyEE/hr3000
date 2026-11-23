@@ -38,10 +38,18 @@ class EffectiveDayPlan:
     from_entry: bool
     # Flexibles Modell: Wochensoll ohne feste Tage (Tagessoll None, Abrechnung je Woche).
     flexible_weekly_minutes: int | None = None
+    # Flexibles Modell mit festen Monatsstunden: Monatssoll ohne feste Tage (Abrechnung je Kalendermonat).
+    flexible_monthly_minutes: int | None = None
     # Nach Aufwand: Stempelungen zählen als Ist, es gibt kein Soll (wie ohne Planung, aber gewollt).
     on_demand: bool = False
     # Fassung der Arbeitszeit an diesem Tag (auch bei Tagesausnahmen) – für Pause und Kernzeit.
     version: "EmployeeDefaultShift | None" = None
+
+
+    @property
+    def flexible(self) -> bool:
+        """Flexibles Modell (Wochen- oder Monatssoll ohne feste Tage)."""
+        return self.flexible_weekly_minutes is not None or self.flexible_monthly_minutes is not None
 
 
 _UNCONFIGURED = EffectiveDayPlan(True, False, None, None, None, None, False)
@@ -113,6 +121,13 @@ async def _active_version(db: AsyncSession, employee_id: int, work_date: date) -
     return candidates[0] if candidates else None
 
 
+def is_flexible_monthly(version: EmployeeDefaultShift) -> bool:
+    """Flexibles Modell mit festen Monatsstunden ("Flexibel ohne feste Tage" + "Monatsstunden (fest)"): das
+    eigene Soll der Fassung ist ein Monatssoll. Ältere flexible Fassungen (eigenes Wochensoll oder Soll der
+    Schichtvorlage) bleiben Wochensoll."""
+    return bool(version.flexible) and version.target_minutes is not None and version.target_period == TargetPeriod.MONTHLY
+
+
 def version_target(version: EmployeeDefaultShift, template: ShiftTemplate | None) -> tuple[int, TargetPeriod]:
     """Soll der Fassung (Minuten, Bezugszeitraum): eigenes Soll, sonst das der Schichtvorlage."""
     if version.target_minutes is not None:
@@ -180,6 +195,10 @@ async def _plan_from_version(db: AsyncSession, version: EmployeeDefaultShift, wo
 
     total, period = version_target(version, template)
     if version.flexible:
+        if is_flexible_monthly(version):
+            return EffectiveDayPlan(
+                True, True, None, version.shift_template_id, None, None, False, flexible_monthly_minutes=total, version=version
+            )
         return EffectiveDayPlan(
             True, True, None, version.shift_template_id, None, None, False, flexible_weekly_minutes=total, version=version
         )

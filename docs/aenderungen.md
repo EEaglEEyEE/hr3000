@@ -3,6 +3,22 @@
 Neueste zuerst. Bei jeder Änderung hier einen Eintrag ergänzen (Datum, was sich für Nutzer oder
 Betrieb ändert). Einzelheiten stehen in der Git-Historie.
 
+## 23.11.2026
+
+- **Flexibel mit festen Monatsstunden:** Beim Arbeitszeitmodell „Flexibel ohne feste Tage“ (am
+  Mitarbeiter und unter „Arbeitszeitmodelle“) gibt es jetzt das „Soll“ „Wochenstunden“ (wie bisher,
+  Standard) oder „Monatsstunden (fest)“. Mit Monatsstunden hat jeder Kalendermonat genau dieses Soll,
+  egal wie lang er ist, abgerechnet am letzten Tag des Monats; Eintritt, Austritt und Modellwechsel
+  im Monat zählen anteilig nach Kalendertagen. Feiertage und Abwesenheiten an Mo–Fr werden mit
+  Monatsstunden ÷ Werktage (Mo–Fr) des Monats gutgeschrieben. Ist „Wochensoll nicht erreicht“
+  eingeschaltet, erscheint bei diesen Mitarbeitern „Monatssoll nicht erreicht“ am Monatsende unter
+  „Zu klären“. Bestehende flexible Modelle rechnen unverändert.
+- **Gutschrift je Tag bei Abwesenheiten (flexible Modelle):** Im Dialog einer Abwesenheit legt HR im
+  Abschnitt „Gutschrift je Tag (flexibles Modell)“ fest, welche Tage mit wie vielen Stunden zählen –
+  z. B. nur die Tage, für die eine Aushilfe eingeplant war, auch Samstag oder Sonntag. Nicht
+  angehakte Tage zählen 0. Ohne Festlegung bleibt die automatische Gutschrift. Mitarbeiter können das
+  nicht selbst; das Urlaubskonto zählt weiter Werktage. Der Kalender-Tooltip zeigt die Gutschrift.
+
 ## 17.11.2026
 
 - **Mitarbeiter ohne Zeiterfassung:** Im Mitarbeiterformular gibt es unter „Weitere Angaben“ den

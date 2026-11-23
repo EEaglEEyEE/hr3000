@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.absence import AbsenceApprovalStatus, AbsenceType
 
@@ -80,6 +80,62 @@ class AbsenceDecideRequest(BaseModel):
     note: str | None = Field(default=None, max_length=300)
 
 
+# Gutschrift je Abwesenheitstag (flexible Modelle): höchstens 16 Std. je Tag (wie Stundenangaben) und
+# höchstens ein Jahr an Tagen.
+MAX_CREDIT_MINUTES = 960
+MAX_CREDIT_DAYS = 366
+
+
+class AbsenceCreditDay(BaseModel):
+    """Von HR festgelegte Gutschrift einer Abwesenheit an einem Tag."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    date: date
+    minutes: int = Field(ge=0, le=MAX_CREDIT_MINUTES)
+
+
+class AbsenceCreditDaysRequest(BaseModel):
+    """Gutschrift je Tag festlegen (manual=True: genau die angegebenen Tage zählen, alle anderen Tage der
+    Abwesenheit 0) oder wieder der automatischen Gutschrift überlassen (manual=False, days leer)."""
+
+    manual: bool
+    days: list[AbsenceCreditDay] = Field(default_factory=list, max_length=MAX_CREDIT_DAYS)
+
+    @field_validator("days")
+    @classmethod
+    def _unique(cls, value: list[AbsenceCreditDay]) -> list[AbsenceCreditDay]:
+        if len({day.date for day in value}) != len(value):
+            raise ValueError("Jeder Tag darf nur einmal vorkommen.")
+        return sorted(value, key=lambda day: day.date)
+
+    @model_validator(mode="after")
+    def _days_only_manual(self) -> "AbsenceCreditDaysRequest":
+        if not self.manual and self.days:
+            raise ValueError("Tage gibt es nur mit „Gutschrift je Tag festlegen“.")
+        return self
+
+
+class AbsenceCreditProposalDay(BaseModel):
+    """Ein Tag im Zeitraum mit der automatischen Gutschrift (Vorschlag für die Gutschrift je Tag)."""
+
+    date: date
+    # Flexibles Modell an diesem Tag (nur dann lässt sich die Gutschrift festlegen)
+    flexible: bool
+    # Feiertag: es gilt die Feiertagsgutschrift, der Tag lässt sich nicht festlegen
+    holiday: bool
+    # Automatische Gutschrift dieses Tages (Wochenende 0)
+    automatic_minutes: int
+    # Vorschlag beim Anhaken (Wochenende: Gutschrift eines Werktags)
+    suggested_minutes: int
+
+
+class AbsenceCreditProposalResponse(BaseModel):
+    # True = mindestens ein Tag im Zeitraum hat ein flexibles Modell
+    available: bool
+    days: list[AbsenceCreditProposalDay]
+
+
 class AbsenceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -103,6 +159,9 @@ class AbsenceResponse(BaseModel):
     # Genehmigungskette: aktueller Schritt und bei wem der offene Antrag liegt
     approval_step: int = 1
     waiting_for: str | None = None
+    # Gutschrift je Tag von HR festgelegt (flexible Modelle): dann zählen nur credit_days, sonst automatisch
+    credit_manual: bool = False
+    credit_days: list[AbsenceCreditDay] = Field(default_factory=list)
 
 
 class PendingAbsenceResponse(AbsenceResponse):

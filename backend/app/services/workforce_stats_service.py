@@ -79,7 +79,8 @@ def weekly_minutes(version: EmployeeDefaultShift, template: ShiftTemplate | None
         return None
     total, period = version_target(version, template)
     if version.flexible:
-        return total
+        # flexibles Monatssoll wie das feste auf die Woche umgerechnet
+        return round(total * 12 / 52) if period == TargetPeriod.MONTHLY and version.target_minutes is not None else total
     rotation = version.rotation_weeks
     if rotation is not None:
         # mehrwöchiges Modell: Durchschnitt über den Turnus

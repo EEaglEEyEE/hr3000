@@ -103,9 +103,11 @@ describe('Arbeitszeitmodell mit Schichtvorlage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
     await waitFor(() => expect(lastPut(calls)).toMatchObject({ daily_hours: [4, 4, 4, 4, 0, 0, 0] }))
 
-    // flexibel: keine Soll-Frage, kein Wochentag
+    // flexibel: kein Wochentag, Soll Wochenstunden (Standard) oder Monatsstunden (fest), kein Turnus
     await userEvent.click(screen.getByRole('button', { name: 'Flexibel ohne feste Tage' }))
-    expect(screen.queryByRole('button', { name: 'Monatsstunden (fest)' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Wochenstunden' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Monatsstunden (fest)' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: 'Mehrwöchig (Turnus)' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
     await waitFor(() => expect(lastPut(calls)).toMatchObject({ flexible: true, weekly_hours: 20 }))
   })

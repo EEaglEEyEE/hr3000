@@ -30,7 +30,7 @@ async def is_leave_day(db: AsyncSession, employee: Employee, day: date) -> bool:
     if await _is_holiday(db, employee, day):
         return False
     plan = await resolve_effective_shift(db, employee.id, day)
-    if plan.plan_exists and plan.flexible_weekly_minutes is None:
+    if plan.plan_exists and not plan.flexible:
         return plan.is_workday and (plan.target_minutes or 0) > 0
     return day.weekday() < 5
 

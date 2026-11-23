@@ -84,6 +84,8 @@ class AuditAction(str, enum.Enum):
     # Projektzeiten: Kunde oder Projekt angelegt/geändert/gelöscht, Projekt einer Stempelung geändert
     PROJECT_CHANGED = "PROJECT_CHANGED"
     PAYROLL_ACCOUNTING_ACCESSED = "PAYROLL_ACCOUNTING_ACCESSED"
+    # Gutschrift je Tag einer Abwesenheit (flexibles Modell) festgelegt bzw. wieder automatisch
+    ABSENCE_CREDIT_CHANGED = "ABSENCE_CREDIT_CHANGED"
 
 
 class AuditLogEntry(Base):

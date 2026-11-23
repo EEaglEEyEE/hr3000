@@ -61,6 +61,7 @@ _FLAG_LABELS = {
     "EARLY_LEAVE": "zu früh gegangen",
     "OUTSIDE_FLEX_FRAME": "außerhalb Gleitzeit-Rahmen",
     "WEEKLY_TARGET_MISSED": "Wochensoll nicht erreicht",
+    "MONTHLY_TARGET_MISSED": "Monatssoll nicht erreicht",
 }
 _ABSENCE_LABELS = {
     AbsenceType.VACATION: "Urlaub",

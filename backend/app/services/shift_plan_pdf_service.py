@@ -21,7 +21,7 @@ def _format_day_header(day: date) -> str:
 
 def _model_label(plan) -> str | None:
     """Tag ohne Schichtvorlage: Soll des Arbeitszeitmodells statt eines Schichtnamens."""
-    if plan.flexible_weekly_minutes is not None:
+    if plan.flexible:
         return "flexibel"
     if plan.target_minutes:
         return f"{plan.target_minutes / 60:g} h".replace(".", ",")
