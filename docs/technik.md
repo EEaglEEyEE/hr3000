@@ -438,6 +438,16 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
   `UNPAID_CATEGORIES` – für neue „unbezahlte“ Kategorien nur dort und in `SEPARATE_UNPAID_CATEGORIES`
   ergänzen, Lohn-Export-Spalte in `api/payroll_export._SEPARATE_UNPAID_COLUMNS`), halbe Tage (`Absence.half_day`), Stunden
   (`Absence.duration_minutes`), Urlaubskonto in `services/leave_service.py`.
+  - Abwesenheit für einzelne Tage (`POST /absences/days`, `AbsenceDaysCreateRequest`: `employee_id`,
+    Art, `dates[]` 1–366 eindeutige ganze Tage, Spanne höchstens ein Jahr, Notiz, Vertretung,
+    `split_vacation`): `schemas.absence.group_consecutive_days` fasst die Tage zu zusammenhängenden
+    Folgen zusammen, je Folge entsteht über `_create_absence_record` (aus `create_absence`
+    herausgelöst, gleiche Prüfungen, Genehmigung, Benachrichtigung, Webhook `absence.created`) eine
+    eigene `Absence`. Eine Transaktion, bei Fehler `rollback` (alles oder nichts); Antwort ist die
+    Liste der angelegten Abwesenheiten. Rechte wie `POST /absences` (`mixed(A.ABSENCES)`, Mitarbeiter
+    nur für sich). Bewusst keine neue Zählregel: Urlaubskonto, Krankentage, Zeiterfassung und Berichte
+    rechnen unverändert je Abwesenheit. Web-App: `AbsenceSelectDays` im Dialog „Neue Abwesenheit“
+    (`selectedDays.ts`, nur bei neuer Abwesenheit, ganzen Tagen und mindestens zwei Tagen).
   - Gutschrift je Tag (flexible Modelle, Migration 0167, `services/absence_credit_service.py`):
     `Absence.credit_manual` + `AbsenceCreditDay` (`absence_credit_days`: `absence_id` FK mit
     `ON DELETE CASCADE`, `date`, `minutes`, eindeutig je Abwesenheit und Tag; Mandant über die

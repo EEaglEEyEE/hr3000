@@ -414,6 +414,7 @@ ROUTE_RULES: dict[str, Rule] = {
     "GET /employees/{employee_id}/team-overlaps": mixed(A.ABSENCES),
     "GET /employees/{employee_id}/substitute-candidates": mixed(A.ABSENCES),
     "POST /absences": mixed(A.ABSENCES),
+    "POST /absences/days": mixed(A.ABSENCES),
     "PATCH /absences/{absence_id}/decide": area(A.ABSENCES),
     "PATCH /absences/{absence_id}": area(A.ABSENCES),
     "POST /absences/{absence_id}/certificate": mixed(A.ABSENCES),

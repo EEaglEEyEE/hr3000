@@ -3,6 +3,15 @@
 Neueste zuerst. Bei jeder Änderung hier einen Eintrag ergänzen (Datum, was sich für Nutzer oder
 Betrieb ändert). Einzelheiten stehen in der Git-Historie.
 
+## 25.11.2026
+
+- **Abwesenheit nur für einzelne Tage:** Bei „Neue Abwesenheit“ lassen sich über einen Zeitraum nur
+  bestimmte Tage eintragen, z. B. Urlaub einer Aushilfe nur Montag, Mittwoch und Freitag: Zeitraum bei
+  „Von“ und „Bis“ eintragen, im Abschnitt „Einzelne Tage“ „Nur bestimmte Tage auswählen“ setzen, Tage
+  anhaken, einmal „Speichern“. Aufeinanderfolgende Tage ergeben einen Eintrag, Lücken trennen sie. Urlaubskonto,
+  Krankentage und Auswertungen zählen genau diese Tage (vorher zählte bei Mitarbeitern „nach Aufwand“
+  der ganze Zeitraum Mo–Fr). Ohne das Häkchen läuft alles wie bisher.
+
 ## 23.11.2026
 
 - **Flexibel mit festen Monatsstunden:** Beim Arbeitszeitmodell „Flexibel ohne feste Tage“ (am

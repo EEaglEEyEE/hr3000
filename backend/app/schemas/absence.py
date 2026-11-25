@@ -34,6 +34,42 @@ class AbsenceCreateRequest(BaseModel):
         return self
 
 
+MAX_SELECTED_DAYS = 366
+
+
+def group_consecutive_days(days: list[date]) -> list[tuple[date, date]]:
+    """Aufsteigende, eindeutige Tage zu zusammenhängenden Folgen (von, bis) zusammenfassen."""
+    runs: list[tuple[date, date]] = []
+    for day in sorted(set(days)):
+        if runs and (day - runs[-1][1]).days == 1:
+            runs[-1] = (runs[-1][0], day)
+        else:
+            runs.append((day, day))
+    return runs
+
+
+class AbsenceDaysCreateRequest(BaseModel):
+    """Abwesenheit für einzelne, ausgewählte ganze Tage (Mo, Mi, Fr …) in einem Zug anlegen."""
+
+    employee_id: int
+    absence_type_id: int | None = None
+    type: AbsenceType | None = None
+    dates: list[date] = Field(min_length=1, max_length=MAX_SELECTED_DAYS)
+    note: str | None = Field(default=None, max_length=400)
+    substitute_employee_id: int | None = Field(default=None, ge=1)
+    split_vacation: bool = False
+
+    @model_validator(mode="after")
+    def _valid(self) -> "AbsenceDaysCreateRequest":
+        if self.absence_type_id is None and self.type is None:
+            raise ValueError("Bitte eine Abwesenheitsart angeben.")
+        if len(set(self.dates)) != len(self.dates):
+            raise ValueError("Jeder Tag darf nur einmal vorkommen.")
+        if (max(self.dates) - min(self.dates)).days + 1 > MAX_SELECTED_DAYS:
+            raise ValueError("Die ausgewählten Tage dürfen höchstens ein Jahr umfassen.")
+        return self
+
+
 class AbsenceUpdateRequest(BaseModel):
     absence_type_id: int | None = None
     type: AbsenceType | None = None

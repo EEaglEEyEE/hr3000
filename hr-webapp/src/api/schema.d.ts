@@ -1202,10 +1202,33 @@ export interface paths {
          * Create Absence
          * @description Erreichbar für HR-Level-Akteure (für jeden Mitarbeiter) UND per
          *     Self-Service für den eigenen Mitarbeiter (Urlaubsantrag stellen) – siehe
-         *     approval_status-Logik unten, die genau zwischen diesen Fällen
+         *     approval_status-Logik in _create_absence_record, die genau zwischen diesen Fällen
          *     unterscheidet.
          */
         post: operations["create_absence_absences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/absences/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Absences For Days
+         * @description Abwesenheit nur für einzelne Tage (z. B. Mo, Mi, Fr einer Woche), in einem Zug: je zusammenhängender
+         *     Tagesfolge entsteht eine eigene Abwesenheit (Mo, Mi, Fr = drei, Mo–Mi = eine). So zählen, stempeln und
+         *     berichten nur die gewählten Tage; die Prüfungen sind dieselben wie beim einzelnen Anlegen. Alles oder
+         *     nichts: scheitert eine Folge, wird keine angelegt.
+         */
+        post: operations["create_absences_for_days_absences_days_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5378,6 +5401,28 @@ export interface components {
             available: boolean;
             /** Days */
             days: components["schemas"]["AbsenceCreditProposalDay"][];
+        };
+        /**
+         * AbsenceDaysCreateRequest
+         * @description Abwesenheit für einzelne, ausgewählte ganze Tage (Mo, Mi, Fr …) in einem Zug anlegen.
+         */
+        AbsenceDaysCreateRequest: {
+            /** Employee Id */
+            employee_id: number;
+            /** Absence Type Id */
+            absence_type_id?: number | null;
+            type?: components["schemas"]["AbsenceType"] | null;
+            /** Dates */
+            dates: string[];
+            /** Note */
+            note?: string | null;
+            /** Substitute Employee Id */
+            substitute_employee_id?: number | null;
+            /**
+             * Split Vacation
+             * @default false
+             */
+            split_vacation: boolean;
         };
         /** AbsenceDecideRequest */
         AbsenceDecideRequest: {
@@ -15546,6 +15591,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AbsenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_absences_for_days_absences_days_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbsenceDaysCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceResponse"][];
                 };
             };
             /** @description Validation Error */

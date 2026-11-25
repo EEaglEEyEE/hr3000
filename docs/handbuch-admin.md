@@ -485,6 +485,18 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
 - **Halbe Tage:** möglich, höchstens zwei Hälften pro Tag, z. B. Weihnachten halb Sonderurlaub
   und halb Urlaub.
 - **Stunden:** z. B. Homeoffice von 3 Std. mit der Kategorie Arbeitszeit.
+- **Einzelne Tage auswählen:** Gilt eine Abwesenheit nur für bestimmte Tage eines Zeitraums – z. B.
+  Urlaub einer Aushilfe nur Montag, Mittwoch und Freitag einer Woche –, muss man nicht mehrere
+  Abwesenheiten anlegen. Bei „Neue Abwesenheit“ den ganzen Zeitraum bei „Von“ und „Bis“ eintragen
+  (mindestens zwei Tage, ganze Tage), im Abschnitt „Einzelne Tage“ das Häkchen „Nur bestimmte Tage
+  auswählen“ setzen und die Tage anhaken (voreingestellt Mo–Fr, auch Samstag und Sonntag lassen sich
+  anhaken). Ein Klick auf „Speichern“ trägt alles ein: Aufeinanderfolgende Tage ergeben einen Eintrag,
+  Lücken trennen sie (Mo, Mi, Fr = drei Einträge in der Liste). Das Urlaubskonto, die Krankentage, die
+  Auswertungen und der Kalender zählen dann genau diese Tage – ohne die Auswahl würden bei Mitarbeitern
+  ohne feste Arbeitstage („Nach Aufwand“, „Flexibel“) alle Tage Mo–Fr zählen. Es gelten dieselben
+  Prüfungen wie beim einzelnen Anlegen (keine Überschneidung, gesperrter Monat, Vertretung, Genehmigung);
+  scheitert eine davon, wird nichts angelegt. Beim Bearbeiten gibt es die Auswahl nicht – dort gilt der
+  Zeitraum des einzelnen Eintrags.
 - **Gutschrift je Tag (flexibles Modell):** Bei Mitarbeitern mit „Flexibel ohne feste Tage“ (Wochen-
   oder Monatsstunden) schreibt HR3000 Abwesenheiten automatisch an Mo–Fr gut. Wer nur an einzelnen
   Tagen eingeplant war, legt die Gutschrift im Dialog „Abwesenheit bearbeiten“ bzw. „Neue

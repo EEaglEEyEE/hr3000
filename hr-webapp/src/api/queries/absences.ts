@@ -5,6 +5,7 @@ import { authFetch, failure } from '../documents'
 
 export type Absence = components['schemas']['AbsenceResponse']
 export type AbsenceCreateRequest = components['schemas']['AbsenceCreateRequest']
+export type AbsenceDaysCreateRequest = components['schemas']['AbsenceDaysCreateRequest']
 export type AbsenceUpdateRequest = components['schemas']['AbsenceUpdateRequest']
 export type AbsenceDecideRequest = components['schemas']['AbsenceDecideRequest']
 export type AbsenceCreditDaysRequest = components['schemas']['AbsenceCreditDaysRequest']
@@ -117,6 +118,16 @@ export function useCreateAbsenceMutation(employeeId: number) {
   return useMutation({
     mutationFn: async (payload: AbsenceCreateRequest) =>
       unwrap(await apiClient.POST('/absences', { body: payload })),
+    onSuccess: invalidate,
+  })
+}
+
+/** Abwesenheit nur für ausgewählte Tage: je zusammenhängender Tagesfolge ein Eintrag (POST /absences/days). */
+export function useCreateAbsenceDaysMutation(employeeId: number) {
+  const invalidate = useInvalidateAbsences(employeeId)
+  return useMutation({
+    mutationFn: async (payload: AbsenceDaysCreateRequest) =>
+      unwrap(await apiClient.POST('/absences/days', { body: payload })),
     onSuccess: invalidate,
   })
 }

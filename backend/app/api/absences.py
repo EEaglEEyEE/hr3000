@@ -25,10 +25,12 @@ from app.schemas.absence import (
     AbsenceCreditProposalDay,
     AbsenceCreditProposalResponse,
     AbsenceCreateRequest,
+    AbsenceDaysCreateRequest,
     AbsenceDecideRequest,
     AbsenceResponse,
     AbsenceUpdateRequest,
     PendingAbsenceResponse,
+    group_consecutive_days,
     SubstituteCandidate,
     TeamOverlap,
 )
@@ -399,20 +401,13 @@ async def list_substitute_candidates(
     return [SubstituteCandidate(id=r.id, first_name=r.first_name, last_name=r.last_name) for r in rows]
 
 
-@router.post("/absences", response_model=AbsenceResponse, status_code=201)
-async def create_absence(
-    payload: AbsenceCreateRequest,
-    actor: Actor = Depends(get_current_actor),
-    db: AsyncSession = Depends(get_db),
-) -> AbsenceResponse:
-    """Erreichbar für HR-Level-Akteure (für jeden Mitarbeiter) UND per
-    Self-Service für den eigenen Mitarbeiter (Urlaubsantrag stellen) – siehe
-    approval_status-Logik unten, die genau zwischen diesen Fällen
-    unterscheidet."""
+async def _employee_for_create(db: AsyncSession, actor: Actor, employee_id: int) -> Employee:
+    """Mitarbeiter für eine neue Abwesenheit laden und die Zugriffsrechte prüfen (HR-Level für jeden
+    sichtbaren Mitarbeiter, sonst nur der eigene Mitarbeiter per Self-Service)."""
     if actor.device is not None:
         raise AppError(401, "TOKEN_INVALID", "Ungültiges Token.")
 
-    employee = await db.get(Employee, payload.employee_id)
+    employee = await db.get(Employee, employee_id)
     if employee is None or employee.tenant_id != actor.tenant_id:
         raise AppError(404, "EMPLOYEE_NOT_FOUND", "Mitarbeiter nicht gefunden.")
 
@@ -421,6 +416,14 @@ async def create_absence(
         raise AppError(403, "FORBIDDEN", "Kein Zugriff auf diese Daten.")
     if actor.is_hr_level and not is_self:
         await ensure_employee_visible(db, actor, employee)
+    return employee
+
+
+async def _create_absence_record(
+    db: AsyncSession, actor: Actor, employee: Employee, payload: AbsenceCreateRequest
+) -> Absence:
+    """Eine Abwesenheit prüfen und anlegen (ohne Commit – der Aufrufer schließt die Transaktion ab)."""
+    is_self = actor.employee is not None and actor.employee.id == employee.id
 
     if payload.date_to < payload.date_from:
         raise AppError(400, "INVALID_RANGE", "'date_to' darf nicht vor 'date_from' liegen.")
@@ -481,9 +484,60 @@ async def create_absence(
         db, actor.tenant_id, "absence.created",
         {"absence_id": absence.id, "employee_id": employee.id, "status": absence.approval_status.value},
     )
+    return absence
+
+
+@router.post("/absences", response_model=AbsenceResponse, status_code=201)
+async def create_absence(
+    payload: AbsenceCreateRequest,
+    actor: Actor = Depends(get_current_actor),
+    db: AsyncSession = Depends(get_db),
+) -> AbsenceResponse:
+    """Erreichbar für HR-Level-Akteure (für jeden Mitarbeiter) UND per
+    Self-Service für den eigenen Mitarbeiter (Urlaubsantrag stellen) – siehe
+    approval_status-Logik in _create_absence_record, die genau zwischen diesen Fällen
+    unterscheidet."""
+    employee = await _employee_for_create(db, actor, payload.employee_id)
+    absence = await _create_absence_record(db, actor, employee, payload)
     await db.commit()
     await db.refresh(absence)
     return (await _responses(db, [absence]))[0]
+
+
+@router.post("/absences/days", response_model=list[AbsenceResponse], status_code=201)
+async def create_absences_for_days(
+    payload: AbsenceDaysCreateRequest,
+    actor: Actor = Depends(get_current_actor),
+    db: AsyncSession = Depends(get_db),
+) -> list[AbsenceResponse]:
+    """Abwesenheit nur für einzelne Tage (z. B. Mo, Mi, Fr einer Woche), in einem Zug: je zusammenhängender
+    Tagesfolge entsteht eine eigene Abwesenheit (Mo, Mi, Fr = drei, Mo–Mi = eine). So zählen, stempeln und
+    berichten nur die gewählten Tage; die Prüfungen sind dieselben wie beim einzelnen Anlegen. Alles oder
+    nichts: scheitert eine Folge, wird keine angelegt."""
+    employee = await _employee_for_create(db, actor, payload.employee_id)
+    created: list[Absence] = []
+    try:
+        for first, last in group_consecutive_days(payload.dates):
+            single = AbsenceCreateRequest(
+                employee_id=payload.employee_id,
+                absence_type_id=payload.absence_type_id,
+                type=payload.type,
+                date_from=first,
+                date_to=last,
+                half_day=False,
+                note=payload.note,
+                substitute_employee_id=payload.substitute_employee_id,
+                split_vacation=payload.split_vacation,
+            )
+            created.append(await _create_absence_record(db, actor, employee, single))
+            await db.flush()
+    except Exception:
+        await db.rollback()  # alles oder nichts: bereits angelegte Folgen wieder verwerfen
+        raise
+    await db.commit()
+    for absence in created:
+        await db.refresh(absence)
+    return await _responses(db, created)
 
 
 @router.patch("/absences/{absence_id}/decide", response_model=AbsenceResponse)
