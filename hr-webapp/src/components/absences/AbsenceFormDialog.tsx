@@ -45,9 +45,13 @@ interface AbsenceFormDialogProps {
   absence?: Absence
   /** Mitarbeiter stellt selbst einen Antrag: nur dafür freigegebene Arten. */
   selfService?: boolean
+  /** Neue Abwesenheit mit vorgewählten Tagen (aus dem Kalender): nur diese Tage, ohne Häkchen-Liste neu zu setzen. */
+  initialDays?: string[]
+  /** Nach erfolgreichem Speichern (vor dem Schließen). */
+  onSaved?: () => void
 }
 
-export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, selfService = false }: AbsenceFormDialogProps) {
+export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, selfService = false, initialDays, onSaved }: AbsenceFormDialogProps) {
   const isEditMode = absence !== undefined
   const createAbsence = useCreateAbsenceMutation(employeeId)
   const createAbsenceDays = useCreateAbsenceDaysMutation(employeeId)
@@ -74,20 +78,28 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
   const [dayOverrides, setDayOverrides] = useState<Record<string, boolean>>({})
   const [error, setError] = useState<string | null>(null)
 
+  // Stabiler Schlüssel statt Array, damit der Neuaufbau nur bei geänderter Auswahl läuft
+  const initialKey = initialDays && initialDays.length > 0 ? [...initialDays].sort().join(',') : ''
+
   useEffect(() => {
     if (!open) return
     setTypeId(absence?.absence_type_id ? String(absence.absence_type_id) : '')
-    setDateFrom(absence?.date_from ?? todayIsoDate())
-    setDateTo(absence?.date_to ?? todayIsoDate())
+    const preset = !absence && initialKey ? initialKey.split(',') : null
+    setDateFrom(absence?.date_from ?? preset?.[0] ?? todayIsoDate())
+    setDateTo(absence?.date_to ?? preset?.[preset.length - 1] ?? todayIsoDate())
     setNote(absence?.note ?? '')
     setScope(absence?.duration_minutes != null ? 'HOURS' : absence?.half_day ? 'HALF' : 'FULL')
     setHours(absence?.duration_minutes != null ? String(absence.duration_minutes / 60).replace('.', ',') : '')
     setSubstituteId(absence?.substitute_employee_id ? String(absence.substitute_employee_id) : '')
     setCredit(creditFromAbsence(absence))
-    setPickDays(false)
-    setDayOverrides({})
+    setPickDays(preset !== null && preset.length > 1)
+    setDayOverrides(
+      preset && preset.length > 1
+        ? Object.fromEntries(isoDaysBetween(preset[0], preset[preset.length - 1]).map((day) => [day, preset.includes(day)]))
+        : {},
+    )
     setError(null)
-  }, [open, absence])
+  }, [open, absence, initialKey])
 
   // Ohne Auswahl die erste passende Art (in der Regel "Urlaub") vorbelegen.
   const effectiveTypeId =
@@ -178,6 +190,7 @@ export function AbsenceFormDialog({ open, onOpenChange, employeeId, absence, sel
         })
         await saveCredit(created.id, false)
       }
+      onSaved?.()
       onOpenChange(false)
     } catch (err) {
       if (

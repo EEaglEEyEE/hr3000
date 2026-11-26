@@ -1,11 +1,13 @@
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTimesheetQuery, useWeeklyBalanceQuery } from '../../api/queries/timesheets'
 import { useAbsenceTypeMap } from '../../api/queries/absenceTypes'
 import { dayCellClassName, dayCellStyle, dayCellTooltip } from '../../lib/dayCellStyle'
-import { formatMinutesAsHours } from '../../lib/format'
+import { formatDate, formatMinutesAsHours, weekdayShortLabel } from '../../lib/format'
 import { cn } from '../../lib/utils'
 import { DayCellLegend } from '../shared/DayCellLegend'
+import { AbsenceFormDialog } from '../absences/AbsenceFormDialog'
+import { dragSelection, toggleDay } from '../absences/calendarSelection'
 import { Button } from '../ui/button'
 
 const WEEKDAY_HEADERS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
@@ -28,11 +30,72 @@ function monthRange(year: number, month: number) {
 }
 
 /** timeTracking=false (Mitarbeiter ohne Zeiterfassung): Arbeitstage neutral, keine Wochenspalte Soll/Ist/Saldo. */
-export function CalendarTab({ employeeId, timeTracking = true }: { employeeId: number; timeTracking?: boolean }) {
+export function CalendarTab({
+  employeeId,
+  timeTracking = true,
+  absenceEntry = false,
+}: {
+  employeeId: number
+  timeTracking?: boolean
+  /** HR: Tage im Kalender anklicken bzw. ziehen und dafür eine Abwesenheit eintragen. */
+  absenceEntry?: boolean
+}) {
   const absenceTypes = useAbsenceTypeMap()
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
+  // Abwesenheit eintragen: Tage anklicken (Antippen) oder mit gedrückter Maus ziehen
+  const [selectMode, setSelectMode] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const drag = useRef<{ anchor: string; base: string[]; add: boolean } | null>(null)
+  const handledByPointer = useRef(false)
+
+  useEffect(() => {
+    const end = () => {
+      drag.current = null
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    return () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+  }, [])
+
+  function leaveSelectMode() {
+    setSelectMode(false)
+    setSelected([])
+  }
+
+  function onCellPointerDown(date: string, event: PointerEvent) {
+    if (!selectMode || event.pointerType === 'touch' || event.button !== 0) return
+    handledByPointer.current = true
+    const add = !selected.includes(date)
+    drag.current = { anchor: date, base: selected, add }
+    setSelected(toggleDay(selected, date, add))
+  }
+
+  function onCellPointerEnter(date: string, event: PointerEvent) {
+    const current = drag.current
+    if (!current || event.buttons !== 1) return
+    setSelected(dragSelection(current.base, current.anchor, date, current.add))
+  }
+
+  function onCellClick(date: string) {
+    if (!selectMode) return
+    if (handledByPointer.current) {
+      handledByPointer.current = false
+      return
+    }
+    setSelected(toggleDay(selected, date, !selected.includes(date)))
+  }
+
+  function onCellKeyDown(date: string, event: KeyboardEvent) {
+    if (!selectMode || (event.key !== 'Enter' && event.key !== ' ')) return
+    event.preventDefault()
+    setSelected(toggleDay(selected, date, !selected.includes(date)))
+  }
 
   const { daysInMonth, from, to, leadingOffset } = monthRange(year, month)
   const timesheetQuery = useTimesheetQuery(employeeId, from, to)
@@ -83,7 +146,7 @@ export function CalendarTab({ employeeId, timeTracking = true }: { employeeId: n
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -91,7 +154,24 @@ export function CalendarTab({ employeeId, timeTracking = true }: { employeeId: n
         <Button variant="outline" size="icon" onClick={goToNextMonth}>
           <ChevronRight className="h-4 w-4" />
         </Button>
+        {absenceEntry && (
+          <Button
+            variant={selectMode ? 'default' : 'outline'}
+            className="ml-auto"
+            aria-pressed={selectMode}
+            onClick={() => (selectMode ? leaveSelectMode() : setSelectMode(true))}
+          >
+            <CalendarCheck className="mr-2 h-4 w-4" />
+            Tage für Abwesenheit wählen
+          </Button>
+        )}
       </div>
+      {selectMode && (
+        <p className="text-xs text-slate-500">
+          Tage anklicken oder antippen, oder mit gedrückter Maustaste über mehrere Tage ziehen (Wochenenden werden
+          beim Ziehen übersprungen, einzeln anklicken fügt sie hinzu). Ein weiterer Klick wählt einen Tag wieder ab.
+        </p>
+      )}
 
       {timesheetQuery.isLoading && <p className="text-slate-500">Lädt…</p>}
       {timesheetQuery.isError && <p className="text-red-600">Kalender konnte nicht geladen werden.</p>}
@@ -111,17 +191,38 @@ export function CalendarTab({ employeeId, timeTracking = true }: { employeeId: n
               {row.cells.map((cell, index) => {
                 if (!cell) return <div key={`empty-${row.weekStart}-${index}`} />
                 const day = dayByDate.get(cell.date)
+                const isSelected = selected.includes(cell.date)
+                const label = `${weekdayShortLabel(cell.date)} ${formatDate(cell.date)}`
                 return (
                   <div
                     key={cell.date}
                     title={dayCellTooltip(day, absenceTypes, { timeTracking })}
                     style={dayCellStyle(day, absenceTypes)}
+                    {...(selectMode
+                      ? {
+                          role: 'button',
+                          tabIndex: 0,
+                          'aria-pressed': isSelected,
+                          'aria-label': `Tag ${label}`,
+                          onPointerDown: (event: PointerEvent) => onCellPointerDown(cell.date, event),
+                          onPointerEnter: (event: PointerEvent) => onCellPointerEnter(cell.date, event),
+                          onClick: () => onCellClick(cell.date),
+                          onKeyDown: (event: KeyboardEvent) => onCellKeyDown(cell.date, event),
+                        }
+                      : {})}
                     className={cn(
                       'relative flex h-16 flex-col rounded-md p-1.5 text-sm',
                       dayCellClassName(day, absenceTypes),
+                      selectMode && 'cursor-pointer select-none',
+                      isSelected && 'ring-2 ring-slate-900 ring-offset-1',
                     )}
                   >
                     <span className="font-medium">{cell.day}</span>
+                    {isSelected && (
+                      <span className="absolute bottom-1 right-1 text-xs font-bold text-slate-900" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
                     {day?.is_birthday && (
                       <span className="absolute right-1 top-1 text-xs" title="Geburtstag">
                         🎂
@@ -172,7 +273,35 @@ export function CalendarTab({ employeeId, timeTracking = true }: { employeeId: n
         })}
       </div>
 
+      {selectMode && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-slate-50 p-2 text-sm">
+          <span>
+            {selected.length === 0
+              ? 'Kein Tag ausgewählt.'
+              : selected.length === 1
+                ? '1 Tag ausgewählt.'
+                : `${selected.length} Tage ausgewählt.`}
+          </span>
+          <Button className="ml-auto" disabled={selected.length === 0} onClick={() => setDialogOpen(true)}>
+            Abwesenheit eintragen
+          </Button>
+          <Button variant="outline" disabled={selected.length === 0} onClick={() => setSelected([])}>
+            Auswahl aufheben
+          </Button>
+        </div>
+      )}
+
       <DayCellLegend timeTracking={timeTracking} />
+
+      {absenceEntry && (
+        <AbsenceFormDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          employeeId={employeeId}
+          initialDays={selected}
+          onSaved={leaveSelectMode}
+        />
+      )}
     </div>
   )
 }

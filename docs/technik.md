@@ -448,6 +448,12 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
     nur für sich). Bewusst keine neue Zählregel: Urlaubskonto, Krankentage, Zeiterfassung und Berichte
     rechnen unverändert je Abwesenheit. Web-App: `AbsenceSelectDays` im Dialog „Neue Abwesenheit“
     (`selectedDays.ts`, nur bei neuer Abwesenheit, ganzen Tagen und mindestens zwei Tagen).
+    Kalender des Mitarbeiters (`CalendarTab`, Prop `absenceEntry`, nur in `EmployeeDetailPage`): Modus
+    „Tage für Abwesenheit wählen“ mit Pointer-Ereignissen (Maus zieht, Touch tippt über `onClick`,
+    Tastatur Enter/Leertaste), Auswahlogik in `components/absences/calendarSelection.ts`
+    (`toggleDay`, `dragSelection`: immer vom Stand vor dem Ziehen aus, Wochenenden zwischen den
+    Endpunkten übersprungen). „Abwesenheit eintragen“ öffnet `AbsenceFormDialog` mit `initialDays`
+    (Auswahl der Tage voreingestellt) und `onSaved` (beendet den Modus); kein eigener Endpunkt.
   - Gutschrift je Tag (flexible Modelle, Migration 0167, `services/absence_credit_service.py`):
     `Absence.credit_manual` + `AbsenceCreditDay` (`absence_credit_days`: `absence_id` FK mit
     `ON DELETE CASCADE`, `date`, `minutes`, eindeutig je Abwesenheit und Tag; Mandant über die

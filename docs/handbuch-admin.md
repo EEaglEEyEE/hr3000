@@ -497,6 +497,13 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
   Prüfungen wie beim einzelnen Anlegen (keine Überschneidung, gesperrter Monat, Vertretung, Genehmigung);
   scheitert eine davon, wird nichts angelegt. Beim Bearbeiten gibt es die Auswahl nicht – dort gilt der
   Zeitraum des einzelnen Eintrags.
+- **Abwesenheit im Kalender wählen:** Beim Mitarbeiter im Reiter „Kalender“ auf „Tage für Abwesenheit
+  wählen“ klicken (nur HR/Admin). Dann lassen sich Tage anklicken oder antippen (ein zweiter Klick wählt
+  sie wieder ab) oder mit gedrückter Maustaste über mehrere Tage ziehen; beim Ziehen werden Wochenenden
+  übersprungen, einzeln angeklickt kommen sie dazu. Gewählte Tage sind markiert (Rahmen und Haken),
+  darunter steht die Anzahl. „Abwesenheit eintragen“ öffnet „Neue Abwesenheit“ mit genau diesen Tagen
+  (Art wählen, „Speichern“) – wie bei „Einzelne Tage auswählen“ ergeben aufeinanderfolgende Tage einen
+  Eintrag. „Auswahl aufheben“ leert die Auswahl; nach dem Speichern endet der Modus von selbst.
 - **Gutschrift je Tag (flexibles Modell):** Bei Mitarbeitern mit „Flexibel ohne feste Tage“ (Wochen-
   oder Monatsstunden) schreibt HR3000 Abwesenheiten automatisch an Mo–Fr gut. Wer nur an einzelnen
   Tagen eingeplant war, legt die Gutschrift im Dialog „Abwesenheit bearbeiten“ bzw. „Neue

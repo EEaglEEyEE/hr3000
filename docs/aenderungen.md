@@ -5,6 +5,10 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
 
 ## 25.11.2026
 
+- **Abwesenheit direkt im Kalender wählen:** Beim Mitarbeiter im Reiter „Kalender“ gibt es „Tage für
+  Abwesenheit wählen“. Tage anklicken bzw. antippen oder mit gedrückter Maustaste über mehrere Tage
+  ziehen (Wochenenden werden beim Ziehen übersprungen), dann „Abwesenheit eintragen“: Der Dialog öffnet
+  sich mit genau diesen Tagen, Art wählen und speichern. Nur für HR/Admin.
 - **Abwesenheit nur für einzelne Tage:** Bei „Neue Abwesenheit“ lassen sich über einen Zeitraum nur
   bestimmte Tage eintragen, z. B. Urlaub einer Aushilfe nur Montag, Mittwoch und Freitag: Zeitraum bei
   „Von“ und „Bis“ eintragen, im Abschnitt „Einzelne Tage“ „Nur bestimmte Tage auswählen“ setzen, Tage

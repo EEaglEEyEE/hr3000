@@ -170,7 +170,7 @@ export function EmployeeDetailPage() {
         )}
         {tabs.calendar && (
           <TabsContent value="calendar">
-            <CalendarTab employeeId={id} timeTracking={timeTracking} />
+            <CalendarTab employeeId={id} timeTracking={timeTracking} absenceEntry />
           </TabsContent>
         )}
         {visibleTabs.timesheet && (
