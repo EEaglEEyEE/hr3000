@@ -1230,16 +1230,26 @@ Kopplungscode wie im Browser. Neue Werte aus dem MDM übernimmt die App sofort.
 
 **WLAN am Tablet einstellen (ab App 1.2.0):** Erreicht die App den Kiosk nicht oder lädt er länger
 als 20 Sekunden, steht unter dem Grund der Knopf **„WLAN einstellen“** (auch auf der Einrichtungsseite).
-Er öffnet nur das kleine WLAN-Fenster von Android über dem Kiosk, die Zurück-Taste bleibt gesperrt.
-Mit „Fertig“ schließt es sich, und die App lädt den Kiosk sofort neu. Im laufenden Kiosk gibt es keinen
-Knopf; dort öffnen **fünf schnelle Tipper in die linke obere Ecke** das WLAN-Fenster (die Tipper gehen
-trotzdem an den Kiosk).
+Er öffnet nur eine WLAN-Auswahl, die Zurück-Taste bleibt gesperrt. Zurück in der App lädt sie den
+Kiosk sofort neu. Im laufenden Kiosk gibt es keinen Knopf; dort öffnen **fünf schnelle Tipper in die
+linke obere Ecke** die WLAN-Auswahl (die Tipper gehen trotzdem an den Kiosk).
+
+Die App versucht der Reihe nach (ab App 1.3.2):
+
+1. die WLAN-Auswahl aus den „Custom Settings“ von ManageEngine (Endpoint Central / MDM Plus),
+2. die Kiosk-Einstellungen von ManageEngine,
+3. das kleine WLAN-Fenster von Android über dem Kiosk (schließt mit „Fertig“).
+
+Ohne ManageEngine-Agent fallen die ersten beiden Schritte still weg.
+
+- **ManageEngine-Kiosk:** Im Kiosk-Profil muss „Custom Settings“ mit WLAN freigegeben sein. Androids
+  eigene Einstellungen sperrt dieser Kiosk, das WLAN-Fenster aus Schritt 3 kommt dort also nicht.
 
 - **Bitte App 1.3.1 oder neuer verwenden.** 1.2.0 und 1.3.0 öffneten im Kiosk die ganze WLAN-Seite;
   dort fehlt die Navigationsleiste, und man kam nur durch einen Neustart zurück (Ein/Aus- und
   Leiser-Taste etwa 10 Sekunden halten).
-- Das WLAN-Fenster gehört zur App „Einstellungen“. Sperrt das Kiosk-Profil des MDM diese App, meldet
-  die App „WLAN-Einstellungen sind im Kiosk gesperrt“, und der Kiosk bleibt stehen. Für feste
+- Das WLAN-Fenster gehört zur App „Einstellungen“. Klappt keiner der drei Wege, meldet die App
+  „WLAN-Einstellungen sind im Kiosk gesperrt“, und der Kiosk bleibt stehen. Für feste
   Firmen-WLANs ist ein WLAN-Profil im MDM ohnehin der bessere Weg.
 - Im WLAN-Fenster **nicht auf „Einstellungen“ tippen**: Das führt zur ganzen Einstellungsseite. Die App
   versucht sich dann zurückzuholen, Android erlaubt das aber meist nicht. Musste das Tablet deshalb neu

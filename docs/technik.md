@@ -962,7 +962,12 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
       Methodennamen mit Leerzeichen (unter API 30 nicht erlaubt).
     - WLAN einstellen (`WifiAccess.kt`, ab 1.2.0): Knopf auf Einrichtungsseite und Lade-/Fehleranzeige
       (`KioskState` `SETUP`, `LOADING_SLOW`, `LOAD_FAILED`), im laufenden Kiosk fünf Tipper in die
-      Ecke oben links (`TapSequence`, Ecke gibt die Tipper an die WebView weiter). Öffnet seit 1.3.1
+      Ecke oben links (`TapSequence`, Ecke gibt die Tipper an die WebView weiter). Seit 1.3.2 zuerst
+      explizit `com.manageengine.mdm.android/…customsettings.WifiPickerActivity`, dann
+      `…kiosk.KioskSettingsActivity` (Klassennamen aus ManageEngines How-to „configure basic settings
+      kiosk“; `WifiTarget.Component`, `guarded=false` – WifiGuard greift nur für Androids
+      Einstellungen; ohne Agent `START_CLASS_NOT_FOUND`/`ActivityNotFoundException` → nächster Weg;
+      Paket-Sichtbarkeit über `<queries><package>`). Danach öffnet die App seit 1.3.1
       nur `Settings.Panel.ACTION_WIFI` (API 29+; darunter weder Knopf noch Geste, ebenso wenn das
       Gerät die Action nicht auflöst – Manifest `<queries>`). Die ganze WLAN-Seite
       (`ACTION_WIFI_SETTINGS`) startete ohne `NEW_TASK` in der eigenen Task und war damit im

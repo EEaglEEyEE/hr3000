@@ -32,6 +32,14 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
   angehakte Tage zählen 0. Ohne Festlegung bleibt die automatische Gutschrift. Mitarbeiter können das
   nicht selbst; das Urlaubskonto zählt weiter Werktage. Der Kalender-Tooltip zeigt die Gutschrift.
 
+## 18.11.2026
+
+- **Android-App 1.3.2, WLAN im ManageEngine-Kiosk:** Im Kiosk von ManageEngine (Endpoint Central)
+  sperrt Android die eigenen WLAN-Einstellungen. „WLAN einstellen“ und die Ecken-Geste öffnen deshalb
+  zuerst die WLAN-Auswahl aus den „Custom Settings“ von ManageEngine, danach deren
+  Kiosk-Einstellungen und erst zuletzt das kleine WLAN-Fenster von Android. Im Kiosk-Profil muss
+  „Custom Settings“ mit WLAN freigegeben sein.
+
 ## 17.11.2026
 
 - **Mitarbeiter ohne Zeiterfassung:** Im Mitarbeiterformular gibt es unter „Weitere Angaben“ den
