@@ -3,6 +3,13 @@
 Neueste zuerst. Bei jeder Änderung hier einen Eintrag ergänzen (Datum, was sich für Nutzer oder
 Betrieb ändert). Einzelheiten stehen in der Git-Historie.
 
+## 01.12.2026 (Nachtrag)
+
+- **Android-App 1.4.0: Nutzungsdaten von ML Kit abgeschaltet.** Die Gesichtserkennung der App (Google ML Kit) schickte
+  Nutzungsmeldungen an Google (`firebaselogging.googleapis.com`, am Tablet gemessen). Der zuständige Dienst ist jetzt
+  aus der App entfernt, die Meldungen werden verworfen und nichts geht mehr an Google. Außerdem ist die Hilfsbibliothek
+  Guava auf 33.7.2 angehoben (Schwachstellenmeldung GHSA-xxph-c9ww-hj94, in der App nicht erreichbar).
+
 ## 01.12.2026
 
 - **Tablet: automatisch abgemeldet.** Nach 30 Sekunden ohne Eingabe auf der Seite einer Person (Stempeln, PIN, Gesichtsprüfung)

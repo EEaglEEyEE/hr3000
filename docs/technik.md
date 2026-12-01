@@ -1133,6 +1133,14 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
     `window.__hr3000FaceResult` (nur an die Kiosk-Seite, `FaceResultJson` maskiert und prüft die Anfragenummer).
     Reine Logik (`FaceCaptureFlow`, `FaceAlignment`, `LivenessChallenge`, `FaceMath`) ist unit-getestet; Kamera und
     Modell nur auf dem Gerät.
+  - **Keine Nutzungsdaten an Google (gemessen 01.12.2026):** ML Kit meldet über die Bibliothek `datatransport` Ereignisse
+    (`FIREBASE_ML_SDK`) an `firebaselogging.googleapis.com`, auch bei der eingebundenen (nicht nachgeladenen) Gesichtserkennung.
+    Der Dienst `TransportBackendDiscovery` ist deshalb im `AndroidManifest.xml` per `tools:node="remove"` entfernt; im Log
+    steht danach „Transport backend 'cct' is not registered“ und es gibt keine Anfrage. **Prüfen nach jedem Update von ML Kit
+    oder CameraX:** Gerät, `adb shell setprop log.tag.TransportRuntime.CctTransportBackend DEBUG`, `logcat`, Probe-Ansicht
+    starten, 60 Sekunden warten, nach „Making request to“ suchen. Schwachstellenprüfung der App-Bibliotheken: Baum mit
+    `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`, Abgleich mit der OSV-Datenbank (Stand 01.12.2026:
+    90 Pakete, kein Treffer; Guava per `constraints` auf 33.7.2-android angehoben).
   - **Neue Laufzeit-Bibliotheken ab App 1.4.0** (Abweichung von „keine Laufzeit-Bibliotheken“, nur dafür), fest gepinnt,
     Namen auf Google Maven bzw. Maven Central geprüft: `androidx.activity:activity:1.10.1`,
     `androidx.camera:camera-{core,camera2,lifecycle,view}:1.6.2`, `com.google.mlkit:face-detection:16.1.7`
