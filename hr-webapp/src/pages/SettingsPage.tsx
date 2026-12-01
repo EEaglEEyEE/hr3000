@@ -27,6 +27,7 @@ import {
   VacationCarryOverCard,
   VacationRulesCard,
 } from '../components/settings/DefaultsSettingsCard'
+import { KioskFaceCard } from '../components/settings/KioskFaceCard'
 import { AbsenceTypesCard, NewAbsenceTypeCard } from '../components/settings/AbsenceTypesCard'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { PlanCard } from '../components/plan/PlanNotice'
@@ -588,6 +589,7 @@ function PunchingSection({ settings }: { settings: Settings }) {
           <TimeSheetSettingsCard settings={settings} />
         </div>
         <KioskLoginCard settings={settings} />
+        <KioskFaceCard settings={settings} />
       </div>
     </>
   )

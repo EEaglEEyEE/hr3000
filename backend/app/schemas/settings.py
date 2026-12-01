@@ -95,6 +95,9 @@ class SettingsResponse(BaseModel):
     kiosk_rfid_enabled: bool = True
     kiosk_card_self_registration: bool = True
     kiosk_pin_self_setup: bool = True
+    kiosk_face_enabled: bool = False
+    kiosk_face_threshold_percent: int = 55
+    kiosk_face_liveness: Literal["BLINK", "BLINK_OR_TURN", "OFF"] = "BLINK"
     kiosk_show_balance: bool = True
     kiosk_show_vacation: bool = True
     kiosk_break_buttons: bool = True
@@ -214,6 +217,9 @@ class SettingsUpdateRequest(BaseModel):
     kiosk_rfid_enabled: bool | None = None
     kiosk_card_self_registration: bool | None = None
     kiosk_pin_self_setup: bool | None = None
+    kiosk_face_enabled: bool | None = None
+    kiosk_face_threshold_percent: int | None = Field(default=None, ge=30, le=90)
+    kiosk_face_liveness: Literal["BLINK", "BLINK_OR_TURN", "OFF"] | None = None
     kiosk_show_balance: bool | None = None
     kiosk_show_vacation: bool | None = None
     kiosk_break_buttons: bool | None = None

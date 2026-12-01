@@ -18,6 +18,14 @@ Stand: 04.11.2026.
   auf „QR-Code scannen“ und hältst ihn vor die Kamera – das gilt wie der Chip.
 - **Eigenen Chip registrieren** (wenn erlaubt): auf der Stempelseite „Eigenen Chip
   registrieren“ wählen, PIN eingeben, dann den Chip an den Leser halten.
+- **Gesichtsprüfung** (freiwillig, nur wenn die Firma sie eingeschaltet hat): auf der Stempelseite „Gesichtsprüfung
+  einrichten (freiwillig)“ wählen, die Einwilligung lesen und bestätigen, PIN eingeben und in die Kamera schauen. Danach
+  ersetzt die Kamera den PIN: Du tippst deinen Namen an, schaust in die Kamera (einmal blinzeln oder den Kopf kurz drehen) und
+  stempelst. Klappt es nach drei Versuchen nicht, bestätigst du mit deinem PIN. Gespeichert wird nur ein verschlüsselter Merkmalswert, kein Foto. Widerruf
+  jederzeit (mit Rückfrage, bevor etwas gelöscht wird): auf der Stempelseite „Gesichtsprüfung widerrufen“, in „Mein Bereich“ unter „Meine Daten“ oder bei der
+  Personalabteilung – dann wird der Merkmalswert gelöscht. Ohne Internet am Tablet wird nicht geprüft.
+- **Automatisch abgemeldet:** Wer auf seiner Seite (Stempeln, PIN, Gesichtsprüfung) 30 Sekunden nichts antippt, landet wieder in der
+  Namensliste – so kann niemand mit der Sitzung eines anderen stempeln.
 - **Ohne Internet:** Die Buchung wird gespeichert („Offline gespeichert – wird automatisch
   gesendet“) und später übertragen. Die Uhrzeit bleibt die des Stempelns.
 

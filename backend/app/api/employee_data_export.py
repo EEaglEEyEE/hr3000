@@ -24,13 +24,13 @@ from app.schemas.absence import AbsenceResponse
 from app.schemas.document import DocumentResponse
 from app.schemas.employee import EmployeeResponse
 from app.schemas.employee_default_shift import EmployeeDefaultShiftResponse
-from app.schemas.employee_export import EmployeeDataExportResponse
+from app.schemas.employee_export import EmployeeDataExportResponse, FaceTemplateExport
 from app.schemas.leave_entitlement import LeaveEntitlementResponse
 from app.schemas.notification import NotificationResponse
 from app.schemas.punch import PunchResponse
 from app.schemas.shift_plan_entry import ShiftPlanEntryResponse
 from app.schemas.personal_data import PersonalData
-from app.services import personal_data_service
+from app.services import face_service, personal_data_service
 from app.services.audit_service import log_action
 from app.services.leave_service import leave_balance
 from app.services.scope_service import ensure_employee_visible
@@ -105,6 +105,7 @@ async def export_employee_data(
             )
         )
 
+    face_template = await face_service.get_template(db, actor.tenant_id, employee_id)
     export = EmployeeDataExportResponse(
         exported_at=datetime.now(UTC),
         employee=EmployeeResponse.model_validate(employee),
@@ -124,6 +125,15 @@ async def export_employee_data(
             if actor.is_admin_level or not d.confidential
         ],
         personal_data=PersonalData(**await personal_data_service.load(db, employee.id)),
+        face_verification=(
+            FaceTemplateExport(
+                registered_at=face_template.consent_at,
+                consent_version=face_template.consent_version,
+                model_id=face_template.model_id,
+            )
+            if face_template is not None
+            else None
+        ),
     )
 
     log_action(

@@ -79,6 +79,8 @@ def kiosk_config(settings_row: AppSettings, device=None, timezone: str = "Europe
         rfid_enabled=settings_row.kiosk_rfid_enabled,
         card_self_registration=settings_row.kiosk_rfid_enabled and settings_row.kiosk_card_self_registration,
         pin_self_setup=settings_row.kiosk_pin_self_setup,
+        face_enabled=settings_row.kiosk_face_enabled,
+        face_liveness=settings_row.kiosk_face_liveness,
         show_balance=settings_row.kiosk_show_balance,
         show_vacation=settings_row.kiosk_show_vacation,
         break_buttons=settings_row.kiosk_break_buttons,

@@ -19,6 +19,10 @@ export interface KioskConfig {
   card_self_registration?: boolean
   /** Ohne PIN: beim ersten Stempeln am Tablet selbst festlegen */
   pin_self_setup?: boolean
+  /** Gesichtsprüfung als zusätzliche Bestätigung (freiwillig je Mitarbeiter, Standard: aus) */
+  face_enabled?: boolean
+  /** Lebenderkennung: einmal blinzeln, blinzeln oder Kopf drehen (zufällig) oder keine (Standard: BLINK) */
+  face_liveness?: 'BLINK' | 'BLINK_OR_TURN' | 'OFF'
   show_balance?: boolean
   show_vacation?: boolean
   break_buttons?: boolean
@@ -53,6 +57,8 @@ export interface Employee {
   last_name: string
   employee_number: string
   has_pin: boolean
+  /** Gesichtsprüfung eingerichtet (freiwillig) */
+  has_face?: boolean
   nfc_uid: string | null
   // SHA-256(card_salt + normalisierte UID) – Tablets bekommen Chips nur so
   card_hash?: string | null
@@ -148,6 +154,51 @@ export function registerCard(accessToken: string, payload: { employee_id: number
   })
 }
 
+/** Gesichtsprüfung: freiwillig einrichten (Einwilligung + PIN), vergleichen, mit PIN weiter, widerrufen.
+ * Es werden nur Merkmalswerte übertragen, nie Bilder; der Server vergleicht und antwortet nur „passt“. */
+export interface FaceVector {
+  embedding: number[]
+  model_id: string
+}
+
+export function registerFace(
+  accessToken: string,
+  payload: FaceVector & { employee_id: number; pin: string; consent: true; consent_version: number },
+): Promise<void> {
+  return request('/device/face/register', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function verifyFace(
+  accessToken: string,
+  payload: FaceVector & { employee_id: number },
+): Promise<{ match: boolean; proof?: string | null }> {
+  return request('/device/face/verify', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function faceFallback(accessToken: string, payload: { employee_id: number; pin: string }): Promise<void> {
+  return request('/device/face/fallback', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function removeFace(accessToken: string, payload: { employee_id: number; pin: string }): Promise<void> {
+  return request('/device/face/remove', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  })
+}
+
 /** Kurzen Kopplungscode (HR-Webapp → Tablets → QR-Code) gegen das Geräte-Token tauschen. */
 export function pairDevice(code: string): Promise<{ device_token: string }> {
   return request('/auth/device/pair', { method: 'POST', body: JSON.stringify({ code, installation_id: installationId() }) })
@@ -211,6 +262,8 @@ export function createPunch(
     idempotency_key: string
     pin?: string
     nfc_uid?: string
+    /** Nachweis der Gesichtsprüfung (ersetzt den PIN, kurz gültig) */
+    face_proof?: string
   },
 ): Promise<unknown> {
   return request('/punches', {

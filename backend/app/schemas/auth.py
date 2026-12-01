@@ -20,6 +20,10 @@ class KioskConfigResponse(BaseModel):
     card_self_registration: bool = True
     # Ohne PIN: beim ersten Stempeln am Tablet selbst festlegen (nur bei PIN-Pflicht relevant)
     pin_self_setup: bool = True
+    # Gesichtsprüfung als zusätzliche Bestätigung (freiwillig je Mitarbeiter, standardmäßig aus)
+    face_enabled: bool = False
+    # Lebenderkennung am Tablet: BLINK | BLINK_OR_TURN | OFF (siehe Einstellungen → Gesichtsprüfung)
+    face_liveness: str = "BLINK"
     show_balance: bool = True
     show_vacation: bool = True
     break_buttons: bool = True

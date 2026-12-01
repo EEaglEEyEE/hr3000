@@ -20,6 +20,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { useRolesQuery } from '../../api/queries/roles'
 import { Button } from '../ui/button'
 import { randomCardUid } from '../../lib/cardUid'
+import { EmployeeFaceInfo } from './FaceTemplateInfo'
 import { CardQrCode } from './CardQrCode'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
 import { Input } from '../ui/input'
@@ -782,6 +783,12 @@ export function EmployeeForm({ employee, locations, onDone }: EmployeeFormProps)
               )}
             </div>
           </div>
+          {isEditMode && employee && (
+            <div className="rounded-md border border-slate-200 p-3">
+              <p className="mb-3 text-sm font-medium text-slate-700">Gesichtsprüfung (Tablet, freiwillig)</p>
+              <EmployeeFaceInfo employeeId={employee.id} />
+            </div>
+          )}
           </>
           )}
             </div>

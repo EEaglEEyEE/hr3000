@@ -15,6 +15,8 @@ class PunchCreateRequest(BaseModel):
     pin: str | None = None
     # Alternative zum PIN: NFC-Karten-UID, siehe app/api/punches.py create_punch.
     nfc_uid: str | None = None
+    # Alternative zum PIN: Nachweis der Gesichtsprüfung am Tablet (POST /device/face/verify), kurz gültig
+    face_proof: str | None = Field(default=None, max_length=2000)
 
 
 class PunchPosition(BaseModel):

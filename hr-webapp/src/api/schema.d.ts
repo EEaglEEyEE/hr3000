@@ -881,6 +881,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/device/face/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register Face
+         * @description Mitarbeiter hinterlegt sein Gesicht freiwillig: Einwilligung (aktuelle Textfassung) + eigener PIN.
+         */
+        post: operations["register_face_device_face_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/device/face/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Face */
+        post: operations["verify_face_device_face_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/device/face/fallback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Face Fallback
+         * @description Gesicht nicht erkannt: Mitarbeiter bestätigt stattdessen mit dem PIN (Eintrag im Protokoll).
+         */
+        post: operations["face_fallback_device_face_fallback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/device/face/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Face At Kiosk
+         * @description Widerruf am Tablet (PIN-bestätigt): löscht die Vorlage. Geht auch bei ausgeschalteter Funktion.
+         */
+        post: operations["remove_face_at_kiosk_device_face_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employee_id}/face": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Employee Face */
+        get: operations["get_employee_face_employees__employee_id__face_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Employee Face
+         * @description HR löscht die Vorlage (z. B. auf Wunsch des Mitarbeiters).
+         */
+        delete: operations["delete_employee_face_employees__employee_id__face_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/face": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Face */
+        get: operations["get_own_face_me_face_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Own Face
+         * @description Widerruf im eigenen Bereich: löscht die eigene Vorlage.
+         */
+        delete: operations["delete_own_face_me_face_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/punches": {
         parameters: {
             query?: never;
@@ -6450,7 +6569,7 @@ export interface components {
          * AuditAction
          * @enum {string}
          */
-        AuditAction: "PUNCH_CORRECTED" | "PUNCH_DELETED" | "EMPLOYEE_HR_ROLE_CHANGED" | "ABSENCE_DECIDED" | "EMPLOYEE_CREATED" | "SETTINGS_CHANGED" | "HR_USER_CREATED" | "HR_USER_DELETED" | "TEAM_CREATED" | "TEAM_UPDATED" | "TEAM_DELETED" | "TENANT_ADMIN_EMAIL_CHANGED" | "EMPLOYEES_BULK_IMPORTED" | "EMPLOYEE_DATA_EXPORTED" | "EMPLOYEE_ANONYMIZED" | "EMPLOYEE_WORK_TIME_MODEL_SET" | "EMPLOYEE_PASSWORD_RESET" | "CONTRACT_CHANGED" | "COMPENSATION_CHANGED" | "COMPENSATION_VIEWED" | "DOCUMENT_UPLOADED" | "DOCUMENT_UPDATED" | "DOCUMENT_DELETED" | "DOCUMENT_ACCESSED" | "PERIOD_SUBMITTED" | "PERIOD_CONFIRMED" | "PERIOD_DISPUTED" | "PERIOD_CLOSED" | "PERIOD_REOPENED" | "CHECKLIST_STARTED" | "SURCHARGE_RULES_CHANGED" | "BALANCE_ADJUSTED" | "PUNCH_CORRECTION_DECIDED" | "EMPLOYEE_CARD_REGISTERED" | "EMPLOYEE_PIN_SET_AT_KIOSK" | "LOGIN" | "LEAVE_ADJUSTED" | "DEVICE_LOGIN_REJECTED" | "TWO_FACTOR_CHANGED" | "DEPARTMENT_CHANGED" | "PERSONAL_DATA_CHANGED" | "COST_CENTERS_CHANGED" | "ATTRIBUTE_CHANGED" | "DEVICE_ENROLLMENT" | "WHISTLE_OFFICER_CHANGED" | "WHISTLE_CASE_VIEWED" | "WHISTLE_CASE_CHANGED" | "WHISTLE_CASE_DELETED" | "REPORT_CHANGED" | "REPORT_RUN" | "REPORT_EXPORTED" | "RECRUITING_JOB_CHANGED" | "RECRUITING_APPLICATION_CHANGED" | "RECRUITING_ATTACHMENT_ACCESSED" | "RECRUITING_DELETED" | "ROLE_CHANGED" | "PAYROLL_RELEASED" | "PAYROLL_RELEASE_REVOKED" | "TIME_ENTRY_CREATED" | "TIME_ENTRY_DELETED" | "PROJECT_CHANGED" | "PAYROLL_ACCOUNTING_ACCESSED" | "ABSENCE_CREDIT_CHANGED";
+        AuditAction: "PUNCH_CORRECTED" | "PUNCH_DELETED" | "EMPLOYEE_HR_ROLE_CHANGED" | "ABSENCE_DECIDED" | "EMPLOYEE_CREATED" | "SETTINGS_CHANGED" | "HR_USER_CREATED" | "HR_USER_DELETED" | "TEAM_CREATED" | "TEAM_UPDATED" | "TEAM_DELETED" | "TENANT_ADMIN_EMAIL_CHANGED" | "EMPLOYEES_BULK_IMPORTED" | "EMPLOYEE_DATA_EXPORTED" | "EMPLOYEE_ANONYMIZED" | "EMPLOYEE_WORK_TIME_MODEL_SET" | "EMPLOYEE_PASSWORD_RESET" | "CONTRACT_CHANGED" | "COMPENSATION_CHANGED" | "COMPENSATION_VIEWED" | "DOCUMENT_UPLOADED" | "DOCUMENT_UPDATED" | "DOCUMENT_DELETED" | "DOCUMENT_ACCESSED" | "PERIOD_SUBMITTED" | "PERIOD_CONFIRMED" | "PERIOD_DISPUTED" | "PERIOD_CLOSED" | "PERIOD_REOPENED" | "CHECKLIST_STARTED" | "SURCHARGE_RULES_CHANGED" | "BALANCE_ADJUSTED" | "PUNCH_CORRECTION_DECIDED" | "EMPLOYEE_CARD_REGISTERED" | "EMPLOYEE_PIN_SET_AT_KIOSK" | "LOGIN" | "LEAVE_ADJUSTED" | "DEVICE_LOGIN_REJECTED" | "TWO_FACTOR_CHANGED" | "DEPARTMENT_CHANGED" | "PERSONAL_DATA_CHANGED" | "COST_CENTERS_CHANGED" | "ATTRIBUTE_CHANGED" | "DEVICE_ENROLLMENT" | "WHISTLE_OFFICER_CHANGED" | "WHISTLE_CASE_VIEWED" | "WHISTLE_CASE_CHANGED" | "WHISTLE_CASE_DELETED" | "REPORT_CHANGED" | "REPORT_RUN" | "REPORT_EXPORTED" | "RECRUITING_JOB_CHANGED" | "RECRUITING_APPLICATION_CHANGED" | "RECRUITING_ATTACHMENT_ACCESSED" | "RECRUITING_DELETED" | "ROLE_CHANGED" | "PAYROLL_RELEASED" | "PAYROLL_RELEASE_REVOKED" | "TIME_ENTRY_CREATED" | "TIME_ENTRY_DELETED" | "PROJECT_CHANGED" | "PAYROLL_ACCOUNTING_ACCESSED" | "ABSENCE_CREDIT_CHANGED" | "EMPLOYEE_FACE_REGISTERED" | "EMPLOYEE_FACE_REMOVED" | "EMPLOYEE_FACE_FALLBACK";
         /** AuditLogEntryResponse */
         AuditLogEntryResponse: {
             /** Id */
@@ -7723,6 +7842,16 @@ export interface components {
              */
             pin_self_setup: boolean;
             /**
+             * Face Enabled
+             * @default false
+             */
+            face_enabled: boolean;
+            /**
+             * Face Liveness
+             * @default BLINK
+             */
+            face_liveness: string;
+            /**
              * Show Balance
              * @default true
              */
@@ -8510,6 +8639,65 @@ export interface components {
             /** Created By */
             created_by: string | null;
         };
+        /**
+         * FaceFallbackRequest
+         * @description Nach nicht bestandener Prüfung per PIN weiter (wird protokolliert).
+         */
+        FaceFallbackRequest: {
+            /** Employee Id */
+            employee_id: number;
+            /** Pin */
+            pin: string;
+        };
+        /** FaceRegisterRequest */
+        FaceRegisterRequest: {
+            /** Embedding */
+            embedding: number[];
+            /** Model Id */
+            model_id: string;
+            /** Employee Id */
+            employee_id: number;
+            /** Pin */
+            pin: string;
+            /** Consent */
+            consent: boolean;
+            /** Consent Version */
+            consent_version: number;
+        };
+        /** FaceRemoveRequest */
+        FaceRemoveRequest: {
+            /** Employee Id */
+            employee_id: number;
+            /** Pin */
+            pin: string;
+        };
+        /** FaceStatusResponse */
+        FaceStatusResponse: {
+            /** Registered */
+            registered: boolean;
+            /** Registered At */
+            registered_at?: string | null;
+            /** Consent Version */
+            consent_version?: number | null;
+            /** Model Id */
+            model_id?: string | null;
+        };
+        /** FaceVerifyRequest */
+        FaceVerifyRequest: {
+            /** Embedding */
+            embedding: number[];
+            /** Model Id */
+            model_id: string;
+            /** Employee Id */
+            employee_id: number;
+        };
+        /** FaceVerifyResponse */
+        FaceVerifyResponse: {
+            /** Match */
+            match: boolean;
+            /** Proof */
+            proof?: string | null;
+        };
         /** FeaturesResponse */
         FeaturesResponse: {
             /** Shift Planning Enabled */
@@ -8947,6 +9135,16 @@ export interface components {
              */
             pin_self_setup: boolean;
             /**
+             * Face Enabled
+             * @default false
+             */
+            face_enabled: boolean;
+            /**
+             * Face Liveness
+             * @default BLINK
+             */
+            face_liveness: string;
+            /**
              * Show Balance
              * @default true
              */
@@ -9177,6 +9375,11 @@ export interface components {
             employee_number: string;
             /** Has Pin */
             has_pin: boolean;
+            /**
+             * Has Face
+             * @default false
+             */
+            has_face: boolean;
             /** Nfc Uid */
             nfc_uid: string | null;
             /** Card Hash */
@@ -10285,6 +10488,8 @@ export interface components {
             pin?: string | null;
             /** Nfc Uid */
             nfc_uid?: string | null;
+            /** Face Proof */
+            face_proof?: string | null;
         };
         /**
          * PunchLocationCheck
@@ -10963,6 +11168,22 @@ export interface components {
              */
             kiosk_pin_self_setup: boolean;
             /**
+             * Kiosk Face Enabled
+             * @default false
+             */
+            kiosk_face_enabled: boolean;
+            /**
+             * Kiosk Face Threshold Percent
+             * @default 55
+             */
+            kiosk_face_threshold_percent: number;
+            /**
+             * Kiosk Face Liveness
+             * @default BLINK
+             * @enum {string}
+             */
+            kiosk_face_liveness: "BLINK" | "BLINK_OR_TURN" | "OFF";
+            /**
              * Kiosk Show Balance
              * @default true
              */
@@ -11208,6 +11429,12 @@ export interface components {
             kiosk_card_self_registration?: boolean | null;
             /** Kiosk Pin Self Setup */
             kiosk_pin_self_setup?: boolean | null;
+            /** Kiosk Face Enabled */
+            kiosk_face_enabled?: boolean | null;
+            /** Kiosk Face Threshold Percent */
+            kiosk_face_threshold_percent?: number | null;
+            /** Kiosk Face Liveness */
+            kiosk_face_liveness?: ("BLINK" | "BLINK_OR_TURN" | "OFF") | null;
             /** Kiosk Show Balance */
             kiosk_show_balance?: boolean | null;
             /** Kiosk Show Vacation */
@@ -15049,6 +15276,230 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    register_face_device_face_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaceRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_face_device_face_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaceVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaceVerifyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    face_fallback_device_face_fallback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaceFallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_face_at_kiosk_device_face_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaceRemoveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_employee_face_employees__employee_id__face_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaceStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_employee_face_employees__employee_id__face_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_own_face_me_face_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaceStatusResponse"];
+                };
+            };
+        };
+    };
+    delete_own_face_me_face_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

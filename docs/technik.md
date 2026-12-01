@@ -1085,6 +1085,75 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
   TLS-prüfenden Firewall kennt Java das Firmenzertifikat nicht: einen PKCS12-Truststore aus
   dem Firmen-CA-Bündel unter `~/.build-caches/java-truststore/corp-truststore.p12` anlegen, das
   Skript nutzt ihn automatisch (`HR3000_JAVA_TRUSTSTORE`).
+- **Gesichtsprüfung am Tablet (freiwillig je Mitarbeiter, biometrisch, Android-App ab 1.4.0):** zusätzliche
+  Bestätigung beim Stempeln. Entscheidung Johannes, 29.11.2026: nur freiwillig, nie Pflicht, Tablet vor Web, nativ in Kotlin
+  statt Flutter. **Entscheidung 01.12.2026: die Gesichtsprüfung ersetzt den PIN** – Namen antippen → sofort Gesichtsprüfung (1:1
+  gegen die Vorlage dieses Mitarbeiters) → bei Treffer direkt zur Stempelseite („Gesicht bestätigt“); nach drei Versuchen oder
+  ohne Netz bleibt der PIN als Rückfall.
+  - **Lebenderkennung einstellbar** (Migration `0169_face_liveness`, `app_settings.kiosk_face_liveness`, Standard `BLINK`): `BLINK` = einmal
+    blinzeln, `BLINK_OR_TURN` = blinzeln oder Kopf drehen (zufällig), `OFF` = keine (ein Foto genügt dann). `GET /device/config` liefert
+    `face_liveness`, die Kiosk-Seite übergibt es über `HR3000Native.startFaceCaptureWithLiveness(requestId, purpose, liveness)`
+    (`blink`/`blink_or_turn`/`off`; die alte Methode `startFaceCapture` nimmt immer `blink`). Beim **Einrichten** wird auch bei `OFF`
+    geblinzelt, damit die Vorlage von einer lebenden Person stammt. Unbekannte Werte gelten als `blink`. Logik: `LivenessMode`
+    (`FaceCaptureFlow.kt`), ohne Aufgabe geht der Ablauf direkt vom gefundenen Gesicht zur Aufnahme.
+  - **Backend** (`api/face.py`, `services/face_service.py`, `schemas/face.py`, Migration `0168_face_verification`):
+    Tabelle `employee_face_templates` (ein Merkmalsvektor je Mitarbeiter, **nie ein Bild**, mit `ENCRYPTION_KEY` als
+    Fernet-Token, `model_id`, `consent_version`, `consent_at`, `registered_device_id`; `ON DELETE CASCADE`),
+    Einstellungen `kiosk_face_enabled` (Standard **aus**) und `kiosk_face_threshold_percent` (30–90, Standard 55).
+    Endpunkte nur für Tablets: `POST /device/face/register` (Einwilligung in der aktuellen Textfassung
+    `CONSENT_VERSION` + eigener PIN, Ratenbegrenzung wie beim Chip), `POST /device/face/verify` (Server vergleicht per
+    Kosinus-Ähnlichkeit, Antwort `{"match": bool, "proof": str|null}` ohne Wert, 8 Fehlversuche je 5 Minuten → `FACE_LOCKED`;
+    bei Treffer ein JWT-Nachweis `proof`, 120 s gültig, an Mandant, Mitarbeiter und Tablet gebunden, den `POST /punches`
+    als `face_proof` statt des PINs annimmt – nur bei eingeschalteter Funktion; ungültig/abgelaufen → `FACE_PROOF_INVALID`, ein
+    mitgeschickter PIN gilt weiter; ersetzt nie die RFID-Pflicht),
+    `POST /device/face/fallback` (PIN-Weiterstempeln nach nicht bestandener Prüfung, Audit), `POST /device/face/remove`
+    (Widerruf am Tablet mit PIN, auch bei ausgeschalteter Funktion). HR: `GET/DELETE /employees/{id}/face`;
+    Mitarbeiter: `GET/DELETE /me/face`. Der Merkmalsvektor wird validiert (Länge 64–512, endliche Zahlen, Länge 1
+    ±10 %, `model_id` `^[a-z0-9][a-z0-9._-]{2,49}$`). Vektoren verschiedener Modelle sind nicht vergleichbar:
+    `FACE_MODEL_MISMATCH`/`FACE_TEMPLATE_UNUSABLE` (Schlüssel gewechselt) verlangen eine neue Einrichtung. Audit:
+    `EMPLOYEE_FACE_REGISTERED`/`_REMOVED`/`_FALLBACK`, nie mit Vektoren. Die Vorlage entfällt mit der
+    Anonymisierung. `GET /device/config` liefert `face_enabled`, die Mitarbeiterliste des Tablets `has_face`.
+  - **Automatische Abmeldung (30 s):** Auf den Seiten einer Person (Stempelseite, PIN, Einwilligung, Ergebnis, Gesichtsprüfung
+    „nicht bestätigt“) kehrt das Tablet nach 30 Sekunden ohne Eingabe zur Namensliste zurück (`idleReturn.ts`, `IDLE_RETURN_MS`); PIN
+    und Gesichtsnachweis werden dabei verworfen. Nicht während die Kamera-Ansicht läuft oder gespeichert wird.
+  - **Kamera zwischen zwei Aufnahmen:** Der `ProcessCameraProvider` gehört dem Prozess. `FaceCaptureActivity` löst nur die eigenen
+    Use-Cases (`unbind`, nie `unbindAll`) und gibt die Kamera in `finishWith` sofort frei, sonst bleibt die zweite Aufnahme
+    hintereinander schwarz. Eine Zeitgrenze von 28 s (Handler) beendet die Ansicht auch ohne Kamerabilder.
+  - **Kiosk-Web** (`kiosk-app/`): `nativeFace.ts` (Brücke zur App, prüft die Antwort), `faceCheck.ts` (bis zu 3
+    Versuche, Ausgänge match/failed/cancelled/skipped/reregister/error), Bildschirme `FaceConsent`/`FaceStatus`,
+    Schaltflächen „Gesichtsprüfung einrichten (freiwillig)“/„… widerrufen“ auf der Stempelseite (nur mit PIN). Beim
+    Antippen des Namens: Gesichtsprüfung statt PIN, nur wenn die Firma PIN verlangt, die Funktion an ist, der Mitarbeiter
+    `has_face` hat und die App sie kann; **offline wird nicht geprüft** (dann PIN, Stempeln wird wie bisher offline gespeichert).
+    Fällt der Nachweis beim Stempeln aus (abgelaufen), startet die Prüfung neu; ohne Netz geht es mit PIN weiter. Im Chip-Terminalmodus genügt der Chip bei
+    eingerichteter Gesichtsprüfung nicht: ohne bestandene Prüfung wird nicht gestempelt (Hinweis „mit PIN an der Kachel“).
+  - **Android** (`kiosk-android/…/face/`): `FaceCaptureActivity` (Frontkamera, ML Kit Gesichtserkennung mit Augen-
+    Landmarken, Lebenderkennung Blinzeln oder Kopfdrehung zufällig, ein gerades Bild, an den Augen ausgerichtet auf
+    112×112, `OnnxFaceEmbedder` → Vektor; Fenster mit `FLAG_SECURE`, kein Bild wird gespeichert). Bridge
+    `HR3000Native.faceModelId()`/`startFaceCapture(requestId, purpose)`/`cancelFaceCapture()`, Ergebnis als JSON an
+    `window.__hr3000FaceResult` (nur an die Kiosk-Seite, `FaceResultJson` maskiert und prüft die Anfragenummer).
+    Reine Logik (`FaceCaptureFlow`, `FaceAlignment`, `LivenessChallenge`, `FaceMath`) ist unit-getestet; Kamera und
+    Modell nur auf dem Gerät.
+  - **Neue Laufzeit-Bibliotheken ab App 1.4.0** (Abweichung von „keine Laufzeit-Bibliotheken“, nur dafür), fest gepinnt,
+    Namen auf Google Maven bzw. Maven Central geprüft: `androidx.activity:activity:1.10.1`,
+    `androidx.camera:camera-{core,camera2,lifecycle,view}:1.6.2`, `com.google.mlkit:face-detection:16.1.7`
+    (gebündeltes Modell, keine Play Services), `com.microsoft.onnxruntime:onnxruntime-android:1.31.1`. Vor jedem
+    Release `pip-audit`-Entsprechung beachten (OSV-Scanner auf die Gradle-Abhängigkeiten) und Lockfile-Pflege.
+  - **Modell:** nicht im Repo (`.gitignore`). Die App meldet „nicht verfügbar“ (Funktion unsichtbar), solange
+    `assets/face_embedder.onnx` **und** `assets/face_embedder_id.txt` (eine Zeile, z. B. `sface-2021dec`) fehlen. Für die
+    Messung liegt SFace (`face_recognition_sface_2021dec.onnx` aus `opencv/opencv_zoo`, 38,7 MB, SHA-256
+    `0ba9fbfa…4e79`, Eingabe `[1,3,112,112]` BGR roh 0..255, Ausgabe 128 Werte) unter `app/src/debug/assets/`.
+    **Nicht ausliefern:** Repo Apache-2.0, die Trainingsdaten (nach meinem Kenntnisstand MS1M-V2) sind für
+    kommerziellen Einsatz nicht geklärt. Vor einem Release lizenzsauberes Modell wählen (InsightFace kaufen, eigenes
+    Training oder SDK), dann `FACE_MODEL_ID`/Dateien in `app/src/main/assets/` legen und die Schwelle neu messen.
+  - **Messwerte Tab A9 (01.12.2026, vor der Augenausrichtung):** Erkennung Median 27 ms, Vektor ca. 80 ms; dieselbe Person
+    frontal 0,92–0,96, andere Person 0,31–0,43, Kopf ca. 20° gedreht 0,61–0,87. Nur zwei Personen: keine Fehlerquote.
+    Die Schwelle 55 % ist ein Startwert; für Betrieb mit vielen Personen neu bestimmen.
+  - **Prototyp „Face-Test“** (nur Debug-Build, zweites Launcher-Symbol): misst Erkennungszeit, Vektorzeit und
+    Ähnlichkeit und startet mit „Echter Ablauf“ dieselbe Ansicht wie die App (`faceprobe.FaceProbeActivity`).
+  - **Datenschutz:** Biometrie nach Art. 9 DSGVO. Freiwillig, Einwilligung am Tablet (Text in `FaceConsent.tsx`,
+    Fassung `FACE_CONSENT_VERSION`/`CONSENT_VERSION`), Widerruf am Tablet, im eigenen Bereich und durch HR. Vor
+    produktivem Einsatz klären: Datenschutz-Folgenabschätzung, Information der Mitarbeiter, Mitbestimmung des
+    Betriebsrats, Aufnahme in AVV und Datenschutzerklärung (noch nicht angepasst).
 - **Android-App veröffentlichen:** `bash scripts/build-kiosk-android.sh release` baut signierte APK
   und AAB nach `kiosk-android/dist/` (nicht im Repo). Vorher `versionCode`/`versionName` in
   `kiosk-android/app/build.gradle.kts` erhöhen. Der Upload-Schlüssel liegt unter

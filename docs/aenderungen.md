@@ -3,6 +3,21 @@
 Neueste zuerst. Bei jeder Änderung hier einen Eintrag ergänzen (Datum, was sich für Nutzer oder
 Betrieb ändert). Einzelheiten stehen in der Git-Historie.
 
+## 01.12.2026
+
+- **Tablet: automatisch abgemeldet.** Nach 30 Sekunden ohne Eingabe auf der Seite einer Person (Stempeln, PIN, Gesichtsprüfung)
+  kehrt das Tablet zur Namensliste zurück.
+- **Gesichtsprüfung am Tablet (freiwillig, standardmäßig aus):** Unter „Einstellungen“ → „Gesichtsprüfung am Tablet
+  (freiwillig)“ lässt sich eine zusätzliche Bestätigung beim Stempeln erlauben, nur für Mitarbeiter, die sie am Tablet
+  selbst eingerichtet haben (Einwilligung + PIN). Sie ersetzt dann den PIN: Namen antippen, in die Kamera schauen, stempeln;
+  nach drei Versuchen oder ohne Netz bleibt der PIN. Die Lebenderkennung (Schutz vor Fotos) ist einstellbar: einmal blinzeln
+  (Standard), blinzeln oder Kopf drehen, oder keine. Wer nicht teilnimmt, stempelt wie bisher; niemand wird verpflichtet.
+  Gespeichert wird nur ein verschlüsselter Merkmalswert, kein Foto. Widerruf am Tablet, in „Mein Bereich“ oder durch HR
+  („Gesichtsprüfung löschen“ im Mitarbeiterformular); Einrichten, Widerruf und PIN-Weiterstempeln stehen im
+  Audit-Protokoll. Läuft nur mit der Android-App ab Version 1.4.0, die ein Gesichtsmodell enthält; ohne Modell bleibt die
+  Funktion unsichtbar. Biometrische Daten (Art. 9 DSGVO): vor dem Einschalten Datenschutz-Folgenabschätzung und gegebenenfalls
+  Betriebsrat klären.
+
 ## 25.11.2026
 
 - **Abwesenheit direkt im Kalender wählen:** Beim Mitarbeiter im Reiter „Kalender“ gibt es „Tage für

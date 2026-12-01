@@ -13,6 +13,14 @@ from app.schemas.punch import PunchResponse
 from app.schemas.shift_plan_entry import ShiftPlanEntryResponse
 
 
+class FaceTemplateExport(BaseModel):
+    """Gesichtsprüfung (freiwillig): nur Metadaten – der verschlüsselte Merkmalswert selbst wird nicht ausgegeben."""
+
+    registered_at: datetime
+    consent_version: int
+    model_id: str
+
+
 class EmployeeDataExportResponse(BaseModel):
     """DSGVO Art. 15 Auskunftsrecht: sämtliche über den Mitarbeiter
     gespeicherten personenbezogenen Daten, gebündelt in einer Antwort.
@@ -33,3 +41,5 @@ class EmployeeDataExportResponse(BaseModel):
     documents: list[DocumentResponse]
     # Adresse, Familie, Bank, Steuer, Sozialversicherung (Personalakte → „Stammdaten“)
     personal_data: PersonalData | None = None
+    # Freiwillige Gesichtsprüfung am Tablet (biometrisch): nur dass und seit wann sie eingerichtet ist
+    face_verification: FaceTemplateExport | None = None

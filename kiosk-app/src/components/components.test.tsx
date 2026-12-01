@@ -89,6 +89,17 @@ describe('PinPad', () => {
     expect(onSubmit).toHaveBeenCalledWith('1234')
   })
 
+  it('leert die Eingabe nach dem Absenden: ein zweiter Versuch addiert sich nicht zum ersten', async () => {
+    const { onSubmit } = renderPinPad({ error: 'PIN falsch.' })
+    await press('0', '0', '0', '0')
+    await press('Bestätigen')
+    expect(onSubmit).toHaveBeenLastCalledWith('0000')
+    await press('4', '7', '1', '1')
+    await press('Bestätigen')
+    expect(onSubmit).toHaveBeenLastCalledWith('4711')
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
   it('erlaubt höchstens 8 Ziffern', async () => {
     const { onSubmit } = renderPinPad()
     await press(...'1234567890'.split(''))

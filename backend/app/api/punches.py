@@ -13,7 +13,7 @@ from app.models import AuditAction, Employee, Project, Punch, PunchSource, Punch
 from app.schemas.common import normalize_card_uid
 from app.schemas.punch import OwnPunchRequest, PunchCorrectionRequest, PunchCreateRequest, PunchResponse
 from app.services.audit_service import log_action
-from app.services import rate_limiter
+from app.services import face_service, rate_limiter
 from app.services.punch_location_service import check_own_punch
 from app.services.auth_service import verify_password
 from app.services.settings_service import get_or_create_settings
@@ -94,7 +94,14 @@ async def create_punch(
         _ensure_punch_type_enabled(settings_row, payload.punch_type)
         if settings_row.rfid_required and not card_ok:
             raise AppError(400, "RFID_REQUIRED", "Stempeln ist nur mit dem eigenen Chip möglich.")
-        if settings_row.require_pin_for_punch and not card_ok:
+        # Ein gültiger Gesichtsnachweis ersetzt den PIN, solange die Funktion an ist (freiwillig je Mitarbeiter)
+        face_ok = settings_row.kiosk_face_enabled and face_service.check_proof(
+            payload.face_proof, actor.tenant_id, employee.id, actor.device.id
+        )
+        if settings_row.require_pin_for_punch and not card_ok and not face_ok:
+            if payload.face_proof is not None and payload.pin is None:
+                # Nachweis abgelaufen oder ungültig: das Tablet fragt dann den PIN ab
+                raise AppError(401, "FACE_PROOF_INVALID", "Gesichtsprüfung abgelaufen – bitte erneut bestätigen.")
             # Eine passende Karte ersetzt den PIN – sie ist die stärkere Authentifizierung.
             if not employee.has_pin:
                 raise AppError(400, "PIN_NOT_CONFIGURED", "Für diesen Mitarbeiter ist kein PIN hinterlegt.")

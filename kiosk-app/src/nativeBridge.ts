@@ -10,11 +10,23 @@ export interface HR3000Native {
   reportPresence?(deviceToken: string, installationId: string, accessToken: string, queued: number, failed: number): void
   /** Ab App 1.3.0: Tablet zurückgesetzt – keine Meldungen im Standby mehr. */
   clearPresence?(): void
+  /** Ab App 1.4.0: Kennung des Gesichtsmodells der App, leer = Gesichtsprüfung nicht verfügbar (kein Modell,
+   * keine Kamera). */
+  faceModelId?(): string
+  /** Ab App 1.4.0: Kamera-Ansicht für die Gesichtsprüfung öffnen. Das Ergebnis kommt als JSON an
+   * `window.__hr3000FaceResult` (siehe nativeFace.ts). */
+  startFaceCapture?(requestId: string, purpose: string): void
+  /** Ab App 1.4.0: wie startFaceCapture, mit der Lebenderkennung der Firma (`blink`, `blink_or_turn`, `off`). */
+  startFaceCaptureWithLiveness?(requestId: string, purpose: string, liveness: string): void
+  /** Ab App 1.4.0: laufende Aufnahme abbrechen. */
+  cancelFaceCapture?(): void
 }
 
 declare global {
   interface Window {
     HR3000Native?: HR3000Native
+    /** Rückruf der App mit dem Ergebnis der Gesichtsaufnahme (JSON-Text) */
+    __hr3000FaceResult?: (json: string) => void
   }
 }
 

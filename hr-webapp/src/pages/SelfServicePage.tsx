@@ -25,6 +25,7 @@ import { ChangePasswordButton } from '../components/account/ChangePasswordDialog
 import { TwoFactorButton } from '../components/account/TwoFactorDialog'
 import { OrgChart } from '../components/org/OrgChart'
 import { OwnAttributes, OwnPersonalData } from '../components/employees/OwnPersonalData'
+import { OwnFaceInfo } from '../components/employees/FaceTemplateInfo'
 import { ProposeChange } from '../components/employees/ChangeRequests'
 import { MyTasks } from '../components/checklists/MyTasks'
 import { useRecruitingAccessQuery } from '../api/queries/recruiting'
@@ -158,6 +159,7 @@ export function SelfServicePage() {
             <div className="flex flex-col gap-6">
               <OwnPersonalData />
               <OwnAttributes />
+              <OwnFaceInfo />
               <ProposeChange />
             </div>
           </TabsContent>

@@ -56,6 +56,8 @@ async def test_kiosk_display_settings_are_enforced(client: AsyncClient, db_sessi
         "rfid_enabled": True,
         "card_self_registration": True,
         "pin_self_setup": True,
+        "face_enabled": False,
+        "face_liveness": "BLINK",
         "show_balance": False,
         "show_vacation": False,
         "break_buttons": False,

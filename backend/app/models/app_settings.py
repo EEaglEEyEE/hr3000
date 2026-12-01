@@ -134,6 +134,12 @@ class AppSettings(Base):
     kiosk_card_self_registration: Mapped[bool] = mapped_column(Boolean, default=True)
     # Mitarbeiter ohne PIN legen ihn beim ersten Stempeln am Tablet selbst fest (bei PIN-Pflicht).
     kiosk_pin_self_setup: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Gesichtsprüfung als zusätzliche Bestätigung am Tablet (freiwillig je Mitarbeiter, biometrisch – standardmäßig
+    # aus). Schwelle in Prozent der Kosinus-Ähnlichkeit; nur der Server vergleicht.
+    kiosk_face_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    kiosk_face_threshold_percent: Mapped[int] = mapped_column(Integer, default=55, server_default="55")
+    # Lebenderkennung (gegen Fotos): BLINK = einmal blinzeln, BLINK_OR_TURN = blinzeln oder Kopf drehen (zufällig), OFF = keine
+    kiosk_face_liveness: Mapped[str] = mapped_column(String(12), default="BLINK", server_default="BLINK")
     # Überstundenkonto/Resturlaub am Gemeinschafts-Tablet zeigen (Datenschutz: abschaltbar).
     kiosk_show_balance: Mapped[bool] = mapped_column(Boolean, default=True)
     kiosk_show_vacation: Mapped[bool] = mapped_column(Boolean, default=True)

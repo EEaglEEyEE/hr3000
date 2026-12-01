@@ -19,9 +19,11 @@ export function PunchPad({
   leaveEntitlement,
   identifiedViaCard = false,
   pinConfirmed = false,
+  faceConfirmed = false,
   breakButtons = true,
   errandButtons = true,
   onRegisterCard,
+  faceAction,
   onPunch,
   onCancel,
 }: {
@@ -32,11 +34,15 @@ export function PunchPad({
   leaveEntitlement: LeaveEntitlement | null
   identifiedViaCard?: boolean
   pinConfirmed?: boolean
+  /** Per Gesichtsprüfung bestätigt (statt PIN) */
+  faceConfirmed?: boolean
   /** Einstellungen → Kiosk: Pausen-Buttons anzeigen */
   breakButtons?: boolean
   errandButtons?: boolean
   /** Eigenen Chip registrieren (nur mit PIN, wenn erlaubt) */
   onRegisterCard?: () => void
+  /** Gesichtsprüfung einrichten bzw. widerrufen (freiwillig, nur mit PIN) */
+  faceAction?: { label: string; onClick: () => void }
   onPunch: (type: PunchType) => void
   onCancel: () => void
 }) {
@@ -48,6 +54,9 @@ export function PunchPad({
         </h1>
         {identifiedViaCard && (
           <span className="text-xs uppercase tracking-wide text-emerald-400">Per Chip erkannt</span>
+        )}
+        {faceConfirmed && (
+          <span className="text-xs uppercase tracking-wide text-emerald-400">Gesicht bestätigt</span>
         )}
         {pinConfirmed && (
           <span className="text-xs uppercase tracking-wide text-emerald-400">PIN bestätigt</span>
@@ -85,6 +94,16 @@ export function PunchPad({
           className="text-sm text-slate-400 underline underline-offset-4"
         >
           Eigenen Chip registrieren
+        </button>
+      )}
+      {faceAction && (
+        <button
+          type="button"
+          onClick={faceAction.onClick}
+          disabled={isSubmitting}
+          className="text-sm text-slate-400 underline underline-offset-4"
+        >
+          {faceAction.label}
         </button>
       )}
       <button

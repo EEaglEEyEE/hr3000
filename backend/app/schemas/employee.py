@@ -164,6 +164,8 @@ class LocationEmployeeResponse(BaseModel):
     last_name: str
     employee_number: str
     has_pin: bool
+    # Gesichtsprüfung eingerichtet (nur Tablets und HR relevant; Vorlage selbst nie ausgeliefert)
+    has_face: bool = False
     nfc_uid: str | None
     # Für Tablets: SHA-256(card_salt + normalisierte UID) statt der UID
     card_hash: str | None = None

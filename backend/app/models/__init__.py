@@ -25,6 +25,7 @@ from app.models.document_template import DocumentTemplate
 from app.models.integration import API_SCOPES, WEBHOOK_EVENTS, ApiClient, Webhook, WebhookDelivery
 from app.models.cost_center import CostCenter, EmployeeCostCenter, EmployeePersonalData
 from app.models.day_review import DayReview
+from app.models.face_template import EmployeeFaceTemplate
 from app.models.device import Device, DeviceEnrollment, DeviceEnrollmentKey
 from app.models.document import DocumentCategory, DocumentCategoryDefinition, EmployeeDocument
 from app.models.employee import Employee
@@ -135,6 +136,7 @@ __all__ = [
     "WebhookDelivery",
     "CostCenter",
     "EmployeeCostCenter",
+    "EmployeeFaceTemplate",
     "EmployeePersonalData",
     "DocumentCategory",
     "EmployeeDocument",

@@ -86,6 +86,11 @@ class AuditAction(str, enum.Enum):
     PAYROLL_ACCOUNTING_ACCESSED = "PAYROLL_ACCOUNTING_ACCESSED"
     # Gutschrift je Tag einer Abwesenheit (flexibles Modell) festgelegt bzw. wieder automatisch
     ABSENCE_CREDIT_CHANGED = "ABSENCE_CREDIT_CHANGED"
+    # Gesichtsprüfung am Tablet (biometrisch, freiwillig): Vorlage nach Einwilligung angelegt, widerrufen/gelöscht,
+    # nach nicht bestandener Prüfung per PIN weitergemacht – nie mit Vektoren oder Bildern
+    EMPLOYEE_FACE_REGISTERED = "EMPLOYEE_FACE_REGISTERED"
+    EMPLOYEE_FACE_REMOVED = "EMPLOYEE_FACE_REMOVED"
+    EMPLOYEE_FACE_FALLBACK = "EMPLOYEE_FACE_FALLBACK"
 
 
 class AuditLogEntry(Base):

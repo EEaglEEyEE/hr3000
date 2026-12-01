@@ -939,6 +939,17 @@ für bestehende Firmen nichts ändert.
     - Mit Chip zusätzlich „Mitarbeiter registrieren ihren Chip selbst“ (Namen antippen, „Eigenen
       Chip registrieren“, mit dem eigenen PIN bestätigen, Chip vorhalten).
     - Mit PIN bzw. Chip-Registrierung zusätzlich „PIN beim ersten Mal selbst festlegen“.
+    - „Gesichtsprüfung am Tablet (freiwillig)“ (Standard aus, nur Android-App ab 1.4.0): zusätzliche Bestätigung
+      beim Stempeln für Mitarbeiter, die sie selbst eingerichtet haben (Namen antippen, „Gesichtsprüfung einrichten
+      (freiwillig)“, Einwilligung lesen und bestätigen, mit dem eigenen PIN bestätigen, in die Kamera schauen). Niemand
+      muss teilnehmen; wer nicht teilnimmt, stempelt wie bisher. Sie **ersetzt den PIN**: Wer seinen Namen antippt, wird sofort per Kamera geprüft (Blinzeln oder Kopf
+      drehen als Lebendprobe) und kommt bei Treffer direkt zur Stempelseite; nach drei erfolglosen Versuchen geht es mit dem PIN weiter (Audit-Protokoll „Gesichtsprüfung
+      nicht bestanden (PIN)“). Ohne Netz wird nicht geprüft. Die „Lebenderkennung“ schützt vor Fotos: „Einmal blinzeln“ (Standard), „Blinzeln oder Kopf drehen (zufällig)“
+      oder „Keine“ (dann genügt ein Foto der Person; beim Einrichten wird trotzdem geblinzelt). Die „Schwelle“ (30–90 %, Standard 55)
+      legt fest, wie streng verglichen wird. Am Mitarbeiter („Gesichtsprüfung“ im Formular) steht, ob sie eingerichtet ist; „Gesichtsprüfung
+      löschen“ entfernt sie (z. B. auf Wunsch). Gespeichert wird nur ein verschlüsselter Merkmalswert, kein Foto.
+      **Datenschutz:** biometrische Daten (Art. 9 DSGVO); vor dem Einschalten Datenschutz-Folgenabschätzung,
+      Information der Mitarbeiter und gegebenenfalls Betriebsrat klären.
   - „Anzeige am Tablet“:
     - Saldo und Resturlaub nach dem Stempeln
     - „Pausen-Buttons anzeigen“, „Dienstgang-Buttons anzeigen“

@@ -3,9 +3,12 @@ import {
   ApiError,
   createPunch,
   deviceLogin,
+  faceFallback,
   generateIdempotencyKey,
   pairDevice,
   registerCard,
+  registerFace,
+  removeFace,
   setupPin,
   getKioskConfig,
   getLeaveEntitlement,
@@ -13,6 +16,7 @@ import {
   listLocationEmployees,
   NetworkError,
   verifyAdminPin,
+  verifyFace,
   type DeviceLoginResponse,
   type Employee,
   type LeaveEntitlement,
@@ -28,6 +32,9 @@ import { CardScan, type CardScanStatus } from './components/CardScan'
 import { ConfirmationOverlay } from './components/ConfirmationOverlay'
 import { DeviceSetup } from './components/DeviceSetup'
 import { EmployeeGrid } from './components/EmployeeGrid'
+import { FaceConsent } from './components/FaceConsent'
+import { FaceRemoveConfirm } from './components/FaceRemoveConfirm'
+import { FaceStatus } from './components/FaceStatus'
 import { PinPad } from './components/PinPad'
 import { PunchPad } from './components/PunchPad'
 import { TERMINAL_ARM_SECONDS, TerminalBar, type TerminalResult } from './components/TerminalBar'
@@ -36,6 +43,9 @@ import { useWakeLock } from './wakeLock'
 import { useScreenHours } from './screenHours'
 import { usePresenceHeartbeat } from './presence'
 import { nativeClearPresence } from './nativeBridge'
+import { captureFace, livenessForApp, nativeFaceAvailable } from './nativeFace'
+import { useIdleReturn } from './idleReturn'
+import { FACE_CONSENT_VERSION, MAX_FACE_ATTEMPTS, runFaceCheck } from './faceCheck'
 import { cardUidFromQr, isQrScanSupported, QrScanner, tokenFromQr } from './components/QrScanner'
 import { sha256Hex } from './installation'
 import { formatDays, formatMinutesAsHours } from './format'
@@ -69,7 +79,7 @@ type Screen =
   | { kind: 'loading' }
   | { kind: 'setup' }
   | { kind: 'grid' }
-  | { kind: 'punchpad'; employee: Employee; nfcUid?: string; pin?: string }
+  | { kind: 'punchpad'; employee: Employee; nfcUid?: string; pin?: string; faceProof?: string }
   | { kind: 'pinpad'; employee: Employee }
   // Eigenen Chip registrieren: erst PIN, dann Chip vorhalten
   | { kind: 'cardPin'; employee: Employee; error?: string }
@@ -77,6 +87,21 @@ type Screen =
   | { kind: 'pinSetup'; employee: Employee; first?: string; error?: string }
   | { kind: 'cardScan'; employee: Employee; pin: string; status: CardScanStatus; message?: string }
   | { kind: 'confirm'; employee: Employee; punchType: PunchType; balance: OvertimeBalance | null; offline: boolean }
+  // Gesichtsprüfung (freiwillig): einrichten = Einwilligung → PIN → Aufnahme; widerrufen = PIN → löschen
+  | { kind: 'faceConsent'; employee: Employee; error?: string }
+  | { kind: 'facePin'; employee: Employee; purpose: 'register' | 'remove'; error?: string }
+  // Rückfrage vor dem Widerruf (PIN ist schon bestätigt)
+  | { kind: 'faceRemoveConfirm'; employee: Employee; pin: string }
+  | { kind: 'faceBusy'; employee: Employee; status: 'capturing' | 'saving' | 'done' | 'removed' | 'error'; message?: string }
+  // Gesicht statt PIN beim Auswählen des Namens; failed = nicht bestätigt → nochmal oder mit PIN
+  | {
+      kind: 'faceVerify'
+      employee: Employee
+      status: 'capturing' | 'checking' | 'failed' | 'error'
+      attempt?: number
+      message?: string
+    }
+  | { kind: 'facePinFallback'; employee: Employee; error?: string }
 
 function genericErrorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.message
@@ -563,6 +588,24 @@ export default function App() {
   }
 
   // Ohne Chip innerhalb von 30 s zurück zur Übersicht.
+  // Nach 30 s ohne Eingabe zurück zur Namensliste (PIN, Gesichtsnachweis und Auswahl werden vergessen). Nicht, solange
+  // die Kamera-Ansicht der App läuft oder gespeichert wird: dort entscheidet die Aufnahme selbst.
+  const idleScreen =
+    screen.kind === 'punchpad' ||
+    screen.kind === 'pinpad' ||
+    screen.kind === 'pinSetup' ||
+    screen.kind === 'cardPin' ||
+    screen.kind === 'faceConsent' ||
+    screen.kind === 'facePin' ||
+    screen.kind === 'faceRemoveConfirm' ||
+    screen.kind === 'facePinFallback' ||
+    (screen.kind === 'faceBusy' && screen.status !== 'capturing' && screen.status !== 'saving') ||
+    (screen.kind === 'faceVerify' && (screen.status === 'failed' || screen.status === 'error'))
+  useIdleReturn(idleScreen && !punchSubmitting, () => {
+    setPunchError(null)
+    setScreen({ kind: 'grid' })
+  })
+
   const waitingForCard = screen.kind === 'cardScan' && screen.status === 'waiting'
   useEffect(() => {
     if (!waitingForCard) return
@@ -587,6 +630,22 @@ export default function App() {
 
   async function terminalPunch(employee: Employee, punchType: PunchType, uid: string) {
     const name = `${employee.first_name} ${employee.last_name}`
+    if (faceRequired(employee)) {
+      // Chip gezogen, aber Gesicht gehört dazu (Chip allein genügt bei eingerichteter Gesichtsprüfung nicht)
+      const outcome = await runFaceCheck({
+        capture: () => captureFace('verify', { liveness: faceLiveness }),
+        verify: (vector) => withAuthRetry((accessToken) => verifyFace(accessToken, { employee_id: employee.id, ...vector })),
+      })
+      if (outcome.kind !== 'match' && outcome.kind !== 'skipped') {
+        recentScans.current.delete(`${uid}:${punchType}`)
+        setTerminalResult({
+          ok: false,
+          title: `${name}: Gesicht nicht bestätigt`,
+          detail: 'Bitte an der Namenskachel mit PIN stempeln.',
+        })
+        return
+      }
+    }
     try {
       await withAuthRetry((accessToken) =>
         createPunch(accessToken, {
@@ -631,6 +690,141 @@ export default function App() {
     }
   }
 
+  // --- Gesichtsprüfung (freiwillig je Mitarbeiter, Einstellungen → Kiosk) ---------------------------
+  const faceFeature = session?.face_enabled === true && nativeFaceAvailable()
+  const faceLiveness = livenessForApp(session?.face_liveness)
+
+  /** Gesichtsprüfung erwartet: Funktion an, Mitarbeiter hat sie eingerichtet, die App kann sie. */
+  function faceRequired(employee: Employee): boolean {
+    return faceFeature && employee.has_face === true
+  }
+
+  function faceActionFor(employee: Employee, pin?: string): { label: string; onClick: () => void } | undefined {
+    // Einrichten und Widerrufen brauchen den eigenen PIN
+    if (!faceFeature || !employee.has_pin) return undefined
+    if (employee.has_face) {
+      return {
+        label: 'Gesichtsprüfung widerrufen',
+        onClick: () => (pin ? setScreen({ kind: 'faceRemoveConfirm', employee, pin }) : setScreen({ kind: 'facePin', employee, purpose: 'remove' })),
+      }
+    }
+    return { label: 'Gesichtsprüfung einrichten (freiwillig)', onClick: () => setScreen({ kind: 'faceConsent', employee }) }
+  }
+
+  async function registerFaceWithPin(employee: Employee, pin: string) {
+    setScreen({ kind: 'faceBusy', employee, status: 'capturing' })
+    const captured = await captureFace('register', { liveness: faceLiveness })
+    if (captured.status === 'cancelled') {
+      setScreen({ kind: 'grid' })
+      return
+    }
+    if (captured.status !== 'ok') {
+      setScreen({
+        kind: 'faceBusy',
+        employee,
+        status: 'error',
+        message:
+          captured.status === 'error'
+            ? captured.message
+            : captured.status === 'no_face'
+              ? 'Es wurde kein Gesicht erkannt. Bitte erneut versuchen.'
+              : 'Die Aufnahme konnte nicht bestätigt werden. Bitte erneut versuchen.',
+      })
+      return
+    }
+    setScreen({ kind: 'faceBusy', employee, status: 'saving' })
+    try {
+      await withAuthRetry((accessToken) =>
+        registerFace(accessToken, {
+          employee_id: employee.id,
+          pin,
+          embedding: captured.embedding,
+          model_id: captured.modelId,
+          consent: true,
+          consent_version: FACE_CONSENT_VERSION,
+        }),
+      )
+      if (session) void loadEmployees(session)
+      setScreen({ kind: 'faceBusy', employee, status: 'done' })
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'PIN_INVALID') {
+        setScreen({ kind: 'facePin', employee, purpose: 'register', error: 'PIN falsch.' })
+        return
+      }
+      setScreen({ kind: 'faceBusy', employee, status: 'error', message: genericErrorMessage(err) })
+    }
+  }
+
+  async function removeFaceWithPin(employee: Employee, pin: string) {
+    setScreen({ kind: 'faceBusy', employee, status: 'saving' })
+    try {
+      await withAuthRetry((accessToken) => removeFace(accessToken, { employee_id: employee.id, pin }))
+      if (session) void loadEmployees(session)
+      setScreen({ kind: 'faceBusy', employee, status: 'removed' })
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'PIN_INVALID') {
+        setScreen({ kind: 'facePin', employee, purpose: 'remove', error: 'PIN falsch.' })
+        return
+      }
+      setScreen({ kind: 'faceBusy', employee, status: 'error', message: genericErrorMessage(err) })
+    }
+  }
+
+  /** Namen angetippt, Gesicht eingerichtet: die Gesichtsprüfung ersetzt hier den PIN. Bei Treffer geht es mit einem
+   * kurz gültigen Nachweis zur Stempelseite, sonst nach drei Versuchen mit dem PIN weiter. */
+  async function startFaceLogin(employee: Employee) {
+    const show = (status: 'capturing' | 'checking' | 'failed' | 'error', attempt?: number, message?: string) =>
+      setScreen({ kind: 'faceVerify', employee, status, attempt, message })
+    show('capturing', 1)
+    const outcome = await runFaceCheck({
+      capture: () => captureFace('verify', { liveness: faceLiveness }),
+      verify: (vector) => {
+        show('checking')
+        return withAuthRetry((accessToken) => verifyFace(accessToken, { employee_id: employee.id, ...vector }))
+      },
+      onAttempt: (attempt) => show('capturing', attempt),
+    })
+    switch (outcome.kind) {
+      case 'match':
+        if (outcome.proof) {
+          setScreen({ kind: 'punchpad', employee, faceProof: outcome.proof })
+        } else {
+          setScreen({ kind: 'pinpad', employee }) // Server lieferte keinen Nachweis: wie ohne Gesichtsprüfung
+        }
+        return
+      case 'cancelled':
+        setScreen({ kind: 'grid' })
+        return
+      case 'skipped':
+        // Kein Netz: Gesicht lässt sich nicht prüfen, mit PIN weiter (wird wie bisher offline gespeichert)
+        setScreen({ kind: 'pinpad', employee })
+        return
+      case 'reregister':
+        show('error', undefined, 'Die Gesichtsprüfung muss neu eingerichtet werden. Bis dahin bitte mit PIN bestätigen.')
+        return
+      case 'error':
+        show('error', undefined, outcome.message)
+        return
+      default:
+        show('failed', undefined, 'Gesicht nicht bestätigt.')
+    }
+  }
+
+  /** Gesicht nicht bestätigt: PIN prüfen und protokollieren, dann weiter zur Stempelseite. */
+  async function faceFallbackWithPin(employee: Employee, pin: string) {
+    try {
+      await withAuthRetry((accessToken) => faceFallback(accessToken, { employee_id: employee.id, pin }))
+    } catch (err) {
+      setScreen({
+        kind: 'facePinFallback',
+        employee,
+        error: err instanceof ApiError && err.code === 'PIN_INVALID' ? 'PIN falsch.' : genericErrorMessage(err),
+      })
+      return
+    }
+    setScreen({ kind: 'punchpad', employee, pin })
+  }
+
   /** Entscheidet beim Antippen einer Mitarbeiter-Kachel, ob zuerst der PIN
    * abgefragt werden muss – die Abfrage soll vor der Aktionsauswahl kommen,
    * nicht erst danach. Eine NFC-Karte hat das bereits vorher geklärt (siehe
@@ -639,6 +833,11 @@ export default function App() {
     setPunchError(null)
     if (!session?.require_pin) {
       setScreen({ kind: 'punchpad', employee })
+      return
+    }
+    if (faceRequired(employee)) {
+      // Die Gesichtsprüfung ersetzt den PIN; schlägt sie fehl, bleibt der PIN als Rückfall
+      void startFaceLogin(employee)
       return
     }
     if (!employee.has_pin) {
@@ -676,10 +875,10 @@ export default function App() {
 
   function handlePunchTypeSelected(punchType: PunchType) {
     if (screen.kind !== 'punchpad') return
-    void submitPunch(screen.employee, punchType, screen.pin, screen.nfcUid)
+    void submitPunch(screen.employee, punchType, screen.pin, screen.nfcUid, screen.faceProof)
   }
 
-  async function submitPunch(employee: Employee, punchType: PunchType, pin?: string, nfcUid?: string) {
+  async function submitPunch(employee: Employee, punchType: PunchType, pin?: string, nfcUid?: string, faceProof?: string) {
     setPunchSubmitting(true)
     setPunchError(null)
     try {
@@ -691,6 +890,7 @@ export default function App() {
           idempotency_key: generateIdempotencyKey(),
           ...(pin ? { pin } : {}),
           ...(nfcUid ? { nfc_uid: nfcUid } : {}),
+          ...(faceProof ? { face_proof: faceProof } : {}),
         }),
       )
       let balance: OvertimeBalance | null = null
@@ -701,6 +901,19 @@ export default function App() {
       }
       setScreen({ kind: 'confirm', employee, punchType, balance, offline: false })
     } catch (err) {
+      if (faceProof && !pin) {
+        // Der Nachweis gilt nur kurz und lässt sich nicht für später aufheben: neu bestätigen bzw. mit PIN
+        if (err instanceof NetworkError) {
+          setPunchError('Keine Verbindung. Bitte mit PIN stempeln – dann wird die Stempelung gespeichert.')
+          setScreen({ kind: 'pinpad', employee })
+          return
+        }
+        if (err instanceof ApiError && err.code === 'FACE_PROOF_INVALID') {
+          setPunchError(null)
+          void startFaceLogin(employee)
+          return
+        }
+      }
       if (err instanceof NetworkError) {
         // Keine Verbindung: lokal merken und später automatisch nachsenden,
         // statt dem Mitarbeiter einen harten Fehler zu zeigen.
@@ -812,6 +1025,7 @@ export default function App() {
         leaveEntitlement={employeeInfo?.leave ?? null}
         identifiedViaCard={Boolean(screen.nfcUid)}
         pinConfirmed={Boolean(screen.pin)}
+        faceConfirmed={Boolean(screen.faceProof)}
         breakButtons={session?.break_buttons !== false}
         errandButtons={session?.errand_buttons === true}
         onRegisterCard={
@@ -819,6 +1033,7 @@ export default function App() {
             ? () => startCardRegistration(screen.employee, screen.pin)
             : undefined
         }
+        faceAction={faceActionFor(screen.employee, screen.pin)}
         onPunch={handlePunchTypeSelected}
         onCancel={() => {
           setPunchError(null)
@@ -885,6 +1100,92 @@ export default function App() {
         status={screen.status}
         message={screen.message}
         nfcHint={nfcError}
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'faceConsent') {
+    const target = screen.employee
+    return (
+      <FaceConsent
+        employee={target}
+        error={screen.error}
+        onAccept={() => setScreen({ kind: 'facePin', employee: target, purpose: 'register' })}
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'facePin') {
+    const target = screen.employee
+    const purpose = screen.purpose
+    return (
+      <PinPad
+        employee={target}
+        isSubmitting={false}
+        error={screen.error ?? null}
+        title={purpose === 'register' ? 'PIN eingeben, um die Gesichtsprüfung einzurichten' : 'PIN eingeben, um die Gesichtsprüfung zu widerrufen'}
+        onSubmit={(pin) =>
+          purpose === 'register' ? void registerFaceWithPin(target, pin) : setScreen({ kind: 'faceRemoveConfirm', employee: target, pin })
+        }
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'faceRemoveConfirm') {
+    const current = screen
+    return (
+      <FaceRemoveConfirm
+        employee={current.employee}
+        onConfirm={() => void removeFaceWithPin(current.employee, current.pin)}
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'faceBusy') {
+    const target = screen.employee
+    return (
+      <FaceStatus
+        employee={target}
+        status={screen.status}
+        message={screen.message}
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'faceVerify') {
+    const current = screen
+    return (
+      <FaceStatus
+        employee={current.employee}
+        status={current.status}
+        message={current.message}
+        attempt={current.attempt}
+        maxAttempts={MAX_FACE_ATTEMPTS}
+        onRetry={() => void startFaceLogin(current.employee)}
+        onUsePin={
+          current.employee.has_pin
+            ? () => setScreen({ kind: 'facePinFallback', employee: current.employee })
+            : undefined
+        }
+        onCancel={() => setScreen({ kind: 'grid' })}
+      />
+    )
+  }
+
+  if (screen.kind === 'facePinFallback') {
+    const current = screen
+    return (
+      <PinPad
+        employee={current.employee}
+        isSubmitting={punchSubmitting}
+        error={current.error ?? null}
+        title="Gesicht nicht bestätigt – bitte mit PIN bestätigen"
+        onSubmit={(pin) => void faceFallbackWithPin(current.employee, pin)}
         onCancel={() => setScreen({ kind: 'grid' })}
       />
     )

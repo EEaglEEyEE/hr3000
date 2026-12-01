@@ -17,6 +17,7 @@ from app.api.calendar_feed import router as calendar_feed_router
 from app.api.auth import router as auth_router
 from app.api.break_rules import router as break_rules_router
 from app.api.devices import router as devices_router
+from app.api.face import router as face_router
 from app.api.employee_data_export import router as employee_data_export_router
 from app.api.documents import router as documents_router
 from app.api.balance_adjustments import router as balance_adjustments_router
@@ -178,6 +179,7 @@ app.include_router(calendar_feed_router)
 app.include_router(employees_router)
 app.include_router(locations_router)
 app.include_router(devices_router)
+app.include_router(face_router)
 app.include_router(punches_router)
 app.include_router(timesheets_router)
 app.include_router(absences_router)

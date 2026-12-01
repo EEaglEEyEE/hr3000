@@ -75,7 +75,12 @@ export function PinPad({
         </button>
         <button
           type="button"
-          onClick={() => onSubmit(pin)}
+          onClick={() => {
+            onSubmit(pin)
+            // Nach dem Absenden leeren: bei falschem PIN bleibt die Ansicht stehen und die Ziffern würden sich sonst
+            // mit der nächsten Eingabe zu einem zu langen PIN addieren
+            setPin('')
+          }}
           disabled={isSubmitting || pin.length < minLength}
           className="rounded-lg bg-emerald-500 px-6 py-3 text-lg font-medium text-slate-950 disabled:opacity-50"
         >

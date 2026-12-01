@@ -31,7 +31,7 @@ from app.schemas.employee import (
     LocationEmployeeResponse,
 )
 from app.services.admin_service import ensure_not_last_admin
-from app.services import personal_data_service, webhook_service
+from app.services import face_service, personal_data_service, webhook_service
 from app.services.audit_service import log_action
 from app.services.auth_service import generate_one_time_password, hash_password
 from app.services.document_service import delete_employee_documents
@@ -147,6 +147,7 @@ async def list_location_employees(
         stmt = stmt.where(Employee.id.in_(await visible_employee_ids(db, actor) or set()))
     result = await db.execute(stmt.order_by(Employee.last_name.asc(), Employee.first_name.asc()))
     employees = result.scalars().all()
+    with_face = await face_service.employees_with_template(db, actor.tenant_id, [e.id for e in employees])
 
     responses = []
     for employee in employees:
@@ -160,6 +161,7 @@ async def list_location_employees(
                 last_name=employee.last_name,
                 employee_number=employee.employee_number,
                 has_pin=employee.has_pin,
+                has_face=employee.id in with_face,
                 # Tablets bekommen Chips nur als Hash (card_hash), HR die UID selbst
                 nfc_uid=None if limited or actor.device is not None else employee.nfc_uid,
                 card_hash=(
@@ -570,6 +572,8 @@ async def anonymize_employee(
     # Persönliche Daten (Adresse, Bank, Steuer, SV) und Kostenstellen entfallen ganz.
     await personal_data_service.delete(db, employee.id)
     employee.cost_centers = []
+    # Biometrische Vorlage (Gesichtsprüfung) entfällt ganz
+    await face_service.delete_template(db, employee.tenant_id, employee.id)
 
     employee.first_name = "Anonymisiert"
     employee.last_name = f"Mitarbeiter {employee.id}"
