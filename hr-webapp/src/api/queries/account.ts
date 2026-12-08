@@ -9,7 +9,7 @@ export function useChangePasswordMutation() {
   })
 }
 
-/** HR3000 für die eigene Firma kündigen (nur Admins) bzw. die Kündigung zurücknehmen. */
+/** BusyLess HR für die eigene Firma kündigen (nur Admins) bzw. die Kündigung zurücknehmen. */
 export function useCancelAccountMutation() {
   const queryClient = useQueryClient()
   return useMutation({

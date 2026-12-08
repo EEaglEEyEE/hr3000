@@ -186,7 +186,7 @@ _HEAD = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title} – HR3000</title>
+  <title>{title} – BusyLess HR</title>
   <meta name="description" content="{description}">
   <meta name="theme-color" content="#4f46e5">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -195,7 +195,7 @@ _HEAD = """<!doctype html>
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">HR3000</a>
+      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">BusyLess HR</a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <a class="nav-section" href="/doku/">Doku</a>
         <a class="btn btn-ghost btn-small" href="/login/">Anmelden</a>
@@ -207,7 +207,7 @@ _HEAD = """<!doctype html>
 _FOOT = """
   <footer class="site-footer">
     <div class="container">
-      <span>© 2026 HR3000 · Lassners IT Factory</span>
+      <span>© 2026 BusyLess HR · Lassners IT Factory</span>
       <nav aria-label="Rechtliches">
         <a href="/">Startseite</a>
         <a href="/doku/">Doku</a>
@@ -229,7 +229,7 @@ _GENERATED = "<!-- Erzeugt von scripts/build_website_docs.py aus docs/{source} �
 def _page(source: str) -> str:
     slug, short, description = PAGES[source]
     title, body, toc = markdown_to_html((DOCS / source).read_text(encoding="utf-8"))
-    title = re.sub(r"^HR3000\s*[–-]\s*", "", title)
+    title = re.sub(r"^BusyLess HR\s*[–-]\s*", "", title)
     toc_html = ""
     if len(toc) > 2:
         links = "".join(f'<li><a href="#{a}">{inline(t)}</a></li>' for a, t in toc)
@@ -250,9 +250,9 @@ def _index() -> str:
     )
     return (
         _GENERATED.format(source="*.md")
-        + _HEAD.format(title="Dokumentation", description="Handbücher und Änderungen von HR3000.")
+        + _HEAD.format(title="Dokumentation", description="Handbücher und Änderungen von BusyLess HR.")
         + '  <main class="container legal doc">\n    <h1>Dokumentation</h1>\n'
-        + "    <p class=\"muted\">Alles zur Einrichtung und Bedienung von HR3000. Die Doku wird mit jeder Änderung aktualisiert.</p>\n"
+        + "    <p class=\"muted\">Alles zur Einrichtung und Bedienung von BusyLess HR. Die Doku wird mit jeder Änderung aktualisiert.</p>\n"
         + f'    <div class="grid doc-grid">{cards}</div>\n  </main>\n'
         + _FOOT
     )

@@ -54,7 +54,7 @@ async def _enable(client: AsyncClient, access_token: str) -> tuple[str, dict]:
     setup = await client.post("/auth/2fa/setup", json={}, headers=_bearer(access_token))
     assert setup.status_code == 200
     secret = setup.json()["secret"]
-    assert setup.json()["otpauth_uri"].startswith("otpauth://totp/HR3000")
+    assert setup.json()["otpauth_uri"].startswith("otpauth://totp/BusyLess%20HR")
     enabled = await client.post("/auth/2fa/enable", json={"code": _code(secret)}, headers=_bearer(access_token))
     assert enabled.status_code == 200
     return secret, enabled.json()

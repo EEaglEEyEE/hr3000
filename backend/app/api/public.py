@@ -66,7 +66,7 @@ async def tenant_lookup(
     )
     if tenant_id is None or base is None:
         rate_limiter.record_failure(key)
-        raise AppError(404, "TENANT_NOT_FOUND", "Diese Firma gibt es bei HR3000 nicht.")
+        raise AppError(404, "TENANT_NOT_FOUND", "Diese Firma gibt es bei BusyLess HR nicht.")
     return TenantLookupResponse(login_url=f"https://{subdomain}.{base}/")
 
 
@@ -130,15 +130,15 @@ async def signup(payload: SignupRequest, request: Request, db: AsyncSession = De
         return SignupResponse(subdomain=tenant.subdomain, login_url=url, verification_required=True)
     await send_email(
         str(payload.email),
-        "Willkommen bei HR3000",
+        "Willkommen bei BusyLess HR",
         (
             f"Hallo {payload.contact_name},\n\n"
-            f"deine Firma „{tenant.name}“ ist bei HR3000 eingerichtet.\n\n"
+            f"deine Firma „{tenant.name}“ ist bei BusyLess HR eingerichtet.\n\n"
             f"Anmeldung: {url}\n"
             f"Benutzer:  {payload.email}\n"
             f"Passwort:  das bei der Registrierung gewählte\n\n"
             f"Tablet-App für den Eingang: https://kiosk.{tenant.subdomain}.{base}/\n\n"
-            "Viel Erfolg mit HR3000!\n"
+            "Viel Erfolg mit BusyLess HR!\n"
         ),
     )
     return SignupResponse(subdomain=tenant.subdomain, login_url=url)

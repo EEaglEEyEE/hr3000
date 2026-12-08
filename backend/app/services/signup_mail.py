@@ -40,10 +40,10 @@ async def send_verification_mail(db: AsyncSession, tenant: Tenant, user: Account
     greeting = f"Hallo {contact_name}," if contact_name else "Hallo,"
     return await send_email(
         user.email,
-        "HR3000 – bitte E-Mail-Adresse bestätigen",
+        "BusyLess HR – bitte E-Mail-Adresse bestätigen",
         (
             f"{greeting}\n\n"
-            f"danke für deine Registrierung von „{tenant.name}“ bei HR3000.\n"
+            f"danke für deine Registrierung von „{tenant.name}“ bei BusyLess HR.\n"
             "Bitte bestätige deine E-Mail-Adresse mit diesem Link (7 Tage gültig):\n\n"
             f"https://{base}/bestaetigen/#token={raw}\n\n"
             f"Danach meldest du dich unter https://{tenant.subdomain}.{base}/ an.\n"

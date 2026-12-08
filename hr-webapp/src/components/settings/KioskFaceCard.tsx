@@ -58,7 +58,7 @@ export function KioskFaceCard({ settings }: { settings: Settings }) {
   return (
     <SettingsCard
       title="Gesichtsprüfung am Tablet (freiwillig)"
-      description="Zusätzliche Bestätigung beim Stempeln, nur für Mitarbeiter, die sie selbst eingerichtet haben. Nur mit der Android-App „HR3000 Kiosk“ ab Version 1.4.0."
+      description="Zusätzliche Bestätigung beim Stempeln, nur für Mitarbeiter, die sie selbst eingerichtet haben. Nur mit der Android-App „BusyLess HR Kiosk“ ab Version 1.4.0."
       message={message}
       error={error}
     >

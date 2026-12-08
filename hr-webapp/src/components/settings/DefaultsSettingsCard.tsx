@@ -693,7 +693,7 @@ export function VacationCarryOverCard({ settings }: { settings: Settings }) {
       </div>
       <p className="text-xs text-slate-500">
         Genommener Urlaub zählt zuerst gegen den Übertrag. Hinweis: Urlaub verfällt rechtlich nur, wenn der Mitarbeiter
-        rechtzeitig auf den drohenden Verfall hingewiesen wurde (BAG) – HR3000 zeigt die verfallenden Tage im
+        rechtzeitig auf den drohenden Verfall hingewiesen wurde (BAG) – BusyLess HR zeigt die verfallenden Tage im
         Urlaubskonto des Mitarbeiters an.
       </p>
     </SettingsCard>

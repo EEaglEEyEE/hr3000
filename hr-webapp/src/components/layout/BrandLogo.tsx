@@ -16,7 +16,7 @@ export function BrandLogo({ showTenantLogo = true, size = 'md' }: { showTenantLo
             size === 'lg' ? 'text-2xl' : 'text-lg',
           )}
         >
-          HR3000
+          BusyLess HR
         </span>
       </div>
       {tenantLogo && (

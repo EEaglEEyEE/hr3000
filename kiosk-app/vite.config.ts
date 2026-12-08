@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
       manifest: {
-        name: 'HR3000 Kiosk',
+        name: 'BusyLess HR Kiosk',
         short_name: 'Kiosk',
         description: 'Stempeluhr für Tablets an der Rezeption/Werkstatt',
         theme_color: '#0f172a',

@@ -318,7 +318,7 @@ async def dismiss_officer(db: AsyncSession, tenant_id: int, account_id: int, by_
 
 # --- Benachrichtigungen ----------------------------------------------------------------------
 
-_MAIL_SUBJECT = "HR3000: Hinweisgebersystem"
+_MAIL_SUBJECT = "BusyLess HR: Hinweisgebersystem"
 # Die E-Mail nennt bewusst weder Vorgang noch Inhalt – Postfächer lesen oft auch Vertretungen.
 _MAIL_BODY = (
     "Im Hinweisgebersystem gibt es etwas Neues oder eine Frist steht an. "

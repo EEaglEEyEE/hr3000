@@ -15,7 +15,7 @@ export function currentSubdomain(): string {
   return window.location.hostname.split('.')[0]
 }
 
-/** Einstellungen → „Tarif & Konto“: HR3000 kündigen bzw. Kündigung zurücknehmen (nur Admins). */
+/** Einstellungen → „Tarif & Konto“: BusyLess HR kündigen bzw. Kündigung zurücknehmen (nur Admins). */
 export function AccountCancellationCard() {
   const plan = usePlanQuery().data
   const cancel = useCancelAccountMutation()
@@ -42,7 +42,7 @@ export function AccountCancellationCard() {
         {cancelled ? (
           <p className="text-sm text-amber-800">
             Gekündigt zum {formatDate(plan.contract_end ?? '')}. Bis zum {formatDate(plan.deletion_due_on ?? '')} könnt
-            ihr HR3000 weiter nutzen und alles exportieren (Analysen, Lohn-Export, DSGVO-Datenexport je
+            ihr BusyLess HR weiter nutzen und alles exportieren (Analysen, Lohn-Export, DSGVO-Datenexport je
             Mitarbeiter) – danach werden alle Daten endgültig gelöscht.
           </p>
         ) : (
@@ -60,7 +60,7 @@ export function AccountCancellationCard() {
           </Button>
         ) : (
           <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-            HR3000 kündigen…
+            BusyLess HR kündigen…
           </Button>
         )}
       </div>
@@ -68,11 +68,11 @@ export function AccountCancellationCard() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>HR3000 kündigen</DialogTitle>
+            <DialogTitle>BusyLess HR kündigen</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-3 text-sm text-slate-700">
             <p>
-              Die Kündigung gilt zum Ende dieses Monats. Danach könnt ihr HR3000 noch 30 Tage nutzen und alle Daten
+              Die Kündigung gilt zum Ende dieses Monats. Danach könnt ihr BusyLess HR noch 30 Tage nutzen und alle Daten
               exportieren. Anschließend werden <strong>alle Daten eurer Firma endgültig gelöscht</strong> – Mitarbeiter,
               Zeiten, Abwesenheiten, Dokumente. Bis dahin lässt sich die Kündigung hier zurücknehmen.
             </p>
@@ -117,7 +117,7 @@ export function CancellationBanner() {
   if (!plan?.deletion_due_on) return null
   return (
     <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
-      HR3000 ist gekündigt. Alle Daten werden am <strong>{formatDate(plan.deletion_due_on)}</strong> endgültig gelöscht
+      BusyLess HR ist gekündigt. Alle Daten werden am <strong>{formatDate(plan.deletion_due_on)}</strong> endgültig gelöscht
       – bitte vorher exportieren (<Link to="/auswertungen" className="underline">Analysen</Link>,{' '}
       <Link to="/lohn-export" className="underline">Lohn-Export</Link>).
       {isAdmin && (

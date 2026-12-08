@@ -1,4 +1,4 @@
-/** Android-App „HR3000 Kiosk“: feste Installations-Kennung und Bildschirmsteuerung über window.HR3000Native. */
+/** Android-App „BusyLess HR Kiosk“: feste Installations-Kennung und Bildschirmsteuerung über window.HR3000Native. */
 import { act, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installationId } from './installation'

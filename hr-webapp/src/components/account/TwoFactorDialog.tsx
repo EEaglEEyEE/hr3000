@@ -69,7 +69,7 @@ export function TwoFactorDialog({ open, onOpenChange }: { open: boolean; onOpenC
         ) : data.enabled ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-slate-700">
-              Eingerichtet. Bei der Anmeldung fragt HR3000 nach dem Code aus deiner Authenticator-App. Noch{' '}
+              Eingerichtet. Bei der Anmeldung fragt BusyLess HR nach dem Code aus deiner Authenticator-App. Noch{' '}
               {data.recovery_codes_left} Wiederherstellungscodes übrig.
             </p>
             {data.required ? (

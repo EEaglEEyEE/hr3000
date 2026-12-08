@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Android-App „HR3000 Kiosk“ (kiosk-android/) bauen – auf dem Mac, nicht auf dem Server.
+# Android-App „BusyLess HR Kiosk“ (kiosk-android/) bauen – auf dem Mac, nicht auf dem Server.
 #
 #   bash scripts/build-kiosk-android.sh test      Unit-Tests, Abdeckung, Lint
 #   bash scripts/build-kiosk-android.sh device    Tests zusätzlich auf angeschlossenem Gerät/Emulator

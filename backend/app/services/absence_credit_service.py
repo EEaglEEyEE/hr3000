@@ -1,6 +1,6 @@
 """Gutschrift je Abwesenheitstag bei flexiblen Arbeitszeitmodellen.
 
-Ohne feste Tage schreibt HR3000 Feiertage und genehmigte Abwesenheiten automatisch an Mo–Fr gut (Wochensoll / 5
+Ohne feste Tage schreibt BusyLess HR Feiertage und genehmigte Abwesenheiten automatisch an Mo–Fr gut (Wochensoll / 5
 bzw. Monatssoll / Tage Mo–Fr des Monats, timesheet_service._resolve_flexible_day). Wer flexibel arbeitet, ist
 aber oft nur an einzelnen Tagen eingeplant – HR kann daher je Abwesenheit festlegen, welche Tage mit wie vielen
 Stunden zählen (Absence.credit_manual + AbsenceCreditDay):

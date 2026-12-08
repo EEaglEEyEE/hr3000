@@ -1,12 +1,12 @@
-# HR3000 – Dokumentation
+# BusyLess HR – Dokumentation
 
-HR3000 ist eine Web-App für Zeiterfassung (Tablet am Eingang oder Browser), Gleitzeit,
+BusyLess HR ist eine Web-App für Zeiterfassung (Tablet am Eingang oder Browser), Gleitzeit,
 Abwesenheiten, Schichtplanung und Personalakte. Mehrere Firmen können sie nutzen; Anbieter
 ist die Lassners IT Factory. Website: https://hr3000.de · Quellcode (AGPL-3.0): https://github.com/EEaglEEyEE/hr3000
 
 | Dokument | Für wen |
 |---|---|
-| [Handbuch für Admins, HR und Führungskräfte](handbuch-admin.md) | Firmen, die HR3000 nutzen: Einrichtung, Tagesgeschäft, Abrechnung, Einstellungen |
+| [Handbuch für Admins, HR und Führungskräfte](handbuch-admin.md) | Firmen, die BusyLess HR nutzen: Einrichtung, Tagesgeschäft, Abrechnung, Einstellungen |
 | [Handbuch für Mitarbeiter](handbuch-mitarbeiter.md) | Stempeln am Tablet, „Mein Bereich“ |
 | [Betrieb der Plattform](betrieb.md) (intern, nicht im öffentlichen Repo) | Betreiber: Super-Admin, Domain/DNS, Rollout, Sicherungen, Wiederherstellung, Störungen |
 | [Technik](technik.md) | Entwicklung: Aufbau, Mandanten und Zertifikate, Kernlogik, Sicherheit, Tests |

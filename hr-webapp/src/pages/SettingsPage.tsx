@@ -460,7 +460,7 @@ function WorkingTimeSection({ settings }: { settings: Settings }) {
         <div className="flex flex-col gap-4">
           <SettingsCard
             title="Überstundenkonten führen ab"
-            description="Leer = je Mitarbeiter ab der ersten Stempelung (frühestens ab Eintritt). Mit einem Datum (z. B. Einführung von HR3000) beginnt das Konto für alle an diesem Tag – auch für Mitarbeiter, die noch nie gestempelt haben; fehlende Stunden zählen dann ins Minus. Altsalden lassen sich am Mitarbeiter als „Übertrag“ buchen. Eine Änderung rechnet alle Konten neu."
+            description="Leer = je Mitarbeiter ab der ersten Stempelung (frühestens ab Eintritt). Mit einem Datum (z. B. Einführung von BusyLess HR) beginnt das Konto für alle an diesem Tag – auch für Mitarbeiter, die noch nie gestempelt haben; fehlende Stunden zählen dann ins Minus. Altsalden lassen sich am Mitarbeiter als „Übertrag“ buchen. Eine Änderung rechnet alle Konten neu."
           >
             <input
               type="date"

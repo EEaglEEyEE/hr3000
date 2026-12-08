@@ -139,7 +139,7 @@ export function MdmDistribution({ locations }: { locations: Location[] }) {
               Firmenschlüssel (alle Standorte)
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Ein Schlüssel für alle Tablets – gedacht für die Android-App „HR3000 Kiosk“ und für MDMs, die eine
+              Ein Schlüssel für alle Tablets – gedacht für die Android-App „BusyLess HR Kiosk“ und für MDMs, die eine
               App-Konfiguration nur je App setzen (z. B. Endpoint Central). Neue Geräte warten auf Freigabe, den Standort
               wählst du dabei. Ein schon eingerichtetes Tablet oder ein vorbereiteter Eintrag mit gleichem Gerätenamen
               wird an jedem Standort wiedererkannt.
@@ -254,7 +254,7 @@ function EnrollmentKeyDialog({
               Wird nur jetzt angezeigt. Wie ein Passwort behandeln: nur im MDM hinterlegen, nicht per Mail verschicken.
             </p>
             <section aria-label="Android-App" className="flex flex-col gap-3">
-              <h4 className="font-medium text-slate-900">Android-App „HR3000 Kiosk“ – App-Konfiguration im MDM</h4>
+              <h4 className="font-medium text-slate-900">Android-App „BusyLess HR Kiosk“ – App-Konfiguration im MDM</h4>
               {result.kiosk_url && <CopyField label="Kiosk-Adresse (kiosk_url)" value={result.kiosk_url} />}
               <CopyField label="Registrierungsschlüssel (enrollment_key)" value={result.key} />
               <CopyField

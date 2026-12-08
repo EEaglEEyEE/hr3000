@@ -16,7 +16,7 @@ function cached(): Branding | null {
   }
 }
 
-/** HR3000-Logo plus (falls hinterlegt) Firmenlogo des Mandanten. Offline aus dem Cache. */
+/** BusyLess HR-Logo plus (falls hinterlegt) Firmenlogo des Mandanten. Offline aus dem Cache. */
 export function Brand({ compact = false }: { compact?: boolean }) {
   const [branding, setBranding] = useState<Branding | null>(cached)
 
@@ -38,7 +38,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <img src="/logo.svg" alt="" className={compact ? 'h-8 w-8' : 'h-10 w-10'} />
-      <span className="text-lg font-bold tracking-wide text-white">HR3000</span>
+      <span className="text-lg font-bold tracking-wide text-white">BusyLess HR</span>
       {branding?.logo_data_url && (
         <img
           src={branding.logo_data_url}

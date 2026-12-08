@@ -1,4 +1,4 @@
-# HR3000 – Handbuch für Mitarbeiter
+# BusyLess HR – Handbuch für Mitarbeiter
 
 Stand: 04.11.2026.
 
@@ -34,7 +34,7 @@ Stand: 04.11.2026.
 - **Anmelden:** unter `https://<firma>.hr3000.de` oder `https://hr3000.de/login` mit deiner
   E-Mail und deinem Passwort. Die Zugangsdaten bekommst du von der Personalabteilung.
 - **Als App aufs Handy:** Im Browser „Zum Startbildschirm hinzufügen“ (Android: Menü ⋮, iPhone:
-  Teilen-Symbol). HR3000 öffnet dann ohne Browserleiste wie eine App.
+  Teilen-Symbol). BusyLess HR öffnet dann ohne Browserleiste wie eine App.
 - **Übersicht:** Überstundenkonto, Resturlaub, heute und diese Woche. Oben „Meine Aufgaben“, wenn
   dein Onboarding etwas von dir braucht: „Erledigt“ oder „Datei hochladen“.
 - **Ohne Zeiterfassung:** Erfasst deine Firma bei dir keine Arbeitszeit, stempelst du nicht (du
@@ -46,7 +46,7 @@ Stand: 04.11.2026.
   (Home-Office / unterwegs)“ mit Kommen, Gehen, Pause und Dienstgang. Es gilt die Uhrzeit des
   Servers.
   - **Standort beim Stempeln** (nur wenn deine Firma ihn prüft, die Karte sagt es dann): Beim Klick
-    fragt der Browser einmal nach deinem Standort. HR3000 rechnet nur aus, ob du innerhalb oder
+    fragt der Browser einmal nach deinem Standort. BusyLess HR rechnet nur aus, ob du innerhalb oder
     außerhalb eines Firmenstandorts bist, und speichert nur dieses Ergebnis an der Buchung –
     **keine Koordinaten**, keine Bewegungsdaten, auch nicht zwischen zwei Buchungen. Deine Firma sieht
     an der Buchung höchstens „außerhalb“ oder „Standort unbekannt“ (Freigabe verweigert oder zu

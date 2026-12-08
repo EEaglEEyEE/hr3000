@@ -1,4 +1,4 @@
-# HR3000 – Technik
+# BusyLess HR – Technik
 
 Für die Weiterentwicklung. Stand: 06.11.2026. Konventionen und Arbeitsweise stehen in der
 `CLAUDE.md` im Repo-Root. Diese Seite erklärt, wie die Teile zusammenspielen.
@@ -925,7 +925,7 @@ Browser/Tablet ──HTTPS──> Caddy ──┬── /api/*  ──> backend:
     Falle: Token und `installation_id` liegen im localStorage. Der Edge-Kiosk-Modus (`--kiosk`,
     zugewiesener Zugriff) läuft immer InPrivate, nach jedem Neustart ist das Gerät also neu und
     wartet wieder auf Freigabe. Unter Windows Chrome `--kiosk` oder Edge `--app=` nehmen.
-  - **Android-App „HR3000 Kiosk“** (`kiosk-android/`, Paket `de.hr3000.kiosk`, minSdk 26, targetSdk
+  - **Android-App „BusyLess HR Kiosk“** (`kiosk-android/`, Paket `de.hr3000.kiosk`, minSdk 26, targetSdk
     36): eine `WebView`, die den Kiosk vom Server lädt – keine zweite Oberfläche, Kiosk-Änderungen
     brauchen kein App-Update. Bewusst ohne Capacitor/Flutter und ohne Laufzeit-Bibliotheken (nur
     Android-SDK); der frühere Flutter-Ansatz `stamper_3000/` lief der Tablet-App davon.

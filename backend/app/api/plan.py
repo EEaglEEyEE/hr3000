@@ -58,9 +58,9 @@ async def _notify_cancellation(db: AsyncSession, tenant: Tenant) -> None:
         return
     await send_email(
         to,
-        "HR3000 – Kündigung bestätigt",
+        "BusyLess HR – Kündigung bestätigt",
         (
-            f"Hallo,\n\nwir bestätigen die Kündigung von HR3000 für „{tenant.name}“.\n\n"
+            f"Hallo,\n\nwir bestätigen die Kündigung von BusyLess HR für „{tenant.name}“.\n\n"
             f"Vertragsende: {tenant.contract_end:%d.%m.%Y}\n"
             f"Bis zum {tenant.deletion_due_on:%d.%m.%Y} könnt ihr alle Daten weiter nutzen und exportieren,\n"
             "danach werden sie endgültig gelöscht.\n\n"
@@ -76,7 +76,7 @@ async def cancel_account(
     actor: Actor = Depends(get_current_admin_principal),
     db: AsyncSession = Depends(get_db),
 ) -> PlanResponse:
-    """HR3000 für die eigene Firma kündigen (nur Admins): Vertragsende zum Monatsende, danach
+    """BusyLess HR für die eigene Firma kündigen (nur Admins): Vertragsende zum Monatsende, danach
     30 Tage Zugriff zum Exportieren, dann Löschung aller Daten."""
     tenant_id = _require_tenant_admin(actor)
     tenant = await db.get(Tenant, tenant_id)

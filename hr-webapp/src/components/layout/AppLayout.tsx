@@ -161,7 +161,7 @@ export function AppLayout() {
           <div className={cn(collapsed && 'md:hidden')}>
             <BrandLogo />
           </div>
-          {collapsed && <img src="/logo.svg" alt="HR3000" className="hidden h-8 w-8 md:block" />}
+          {collapsed && <img src="/logo.svg" alt="BusyLess HR" className="hidden h-8 w-8 md:block" />}
           <div className="hidden md:block">
             <NotificationBell />
           </div>

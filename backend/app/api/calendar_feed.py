@@ -128,7 +128,7 @@ async def calendar_feed(token: str, request: Request, db: AsyncSession = Depends
         events.append(CalendarEvent(f"holiday-{holiday.id}", holiday.date, holiday.date, label))
 
     host = (request.headers.get("host") or "hr3000").split(":")[0]
-    body = build_ics(f"HR3000 – {tenant.name}", events, host)
+    body = build_ics(f"BusyLess HR – {tenant.name}", events, host)
     return Response(
         content=body,
         media_type="text/calendar; charset=utf-8",

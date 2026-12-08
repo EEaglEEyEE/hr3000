@@ -405,9 +405,9 @@ async def request_password_reset(
     link = f"{request.url.scheme}://{host}/passwort-zuruecksetzen#token={raw}"
     await send_email(
         account.email,
-        "HR3000 – Passwort zurücksetzen",
+        "BusyLess HR – Passwort zurücksetzen",
         (
-            "Hallo,\n\nfür dein HR3000-Konto wurde ein neues Passwort angefordert.\n"
+            "Hallo,\n\nfür dein BusyLess HR-Konto wurde ein neues Passwort angefordert.\n"
             "Mit diesem Link legst du es fest (1 Stunde gültig, nur einmal verwendbar):\n\n"
             f"{link}\n\n"
             "Wenn du das nicht warst, ignoriere diese E-Mail – dein Passwort bleibt unverändert.\n"

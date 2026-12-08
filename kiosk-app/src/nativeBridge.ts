@@ -1,4 +1,4 @@
-/** Schnittstelle zur Android-App „HR3000 Kiosk“ (kiosk-android/, NativeBridge.kt). Im Browser fehlt sie –
+/** Schnittstelle zur Android-App „BusyLess HR Kiosk“ (kiosk-android/, NativeBridge.kt). Im Browser fehlt sie –
  * dann gilt überall das bisherige Verhalten. Die App antwortet nur der konfigurierten Kiosk-Seite. */
 export interface HR3000Native {
   installationId(): string

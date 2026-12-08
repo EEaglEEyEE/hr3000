@@ -1,4 +1,4 @@
-# HR3000
+# BusyLess HR
 
 Zeiterfassung, Urlaub und Schichtplanung für kleine und mittlere Betriebe – Stempeln am Tablet
 im Eingang oder im Browser, Gleitzeitkonto, Abwesenheiten, Monatsabschluss und digitale
@@ -68,7 +68,7 @@ Sicherheitslücken bitte nicht öffentlich melden, sondern per E-Mail an support
 
 Copyright © 2026 Johannes Lassner, Lassners IT Factory.
 
-HR3000 ist freie Software: Du kannst sie unter den Bedingungen der GNU Affero General Public
+BusyLess HR ist freie Software: Du kannst sie unter den Bedingungen der GNU Affero General Public
 License, Version 3, weitergeben und verändern. Wer eine veränderte Fassung als Netzwerkdienst
-anbietet, muss deren Quellcode den Nutzern zugänglich machen (AGPL § 13). HR3000 wird ohne
+anbietet, muss deren Quellcode den Nutzern zugänglich machen (AGPL § 13). BusyLess HR wird ohne
 jede Gewährleistung bereitgestellt; Einzelheiten in der [LICENSE](LICENSE).

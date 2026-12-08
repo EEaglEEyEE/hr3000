@@ -1,4 +1,4 @@
-# HR3000 – Handbuch für Admins, HR und Führungskräfte
+# BusyLess HR – Handbuch für Admins, HR und Führungskräfte
 
 Stand: 04.11.2026. Für Mitarbeiter: [Handbuch für Mitarbeiter](handbuch-mitarbeiter.md).
 Bezeichnungen in „…“ entsprechen genau der Oberfläche.
@@ -248,7 +248,7 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
   - „Weitere Angaben (Austritt, Geburtstag, Aktiv, Zeiterfassung, Pausen)“: „Aktiv“, Austritts- und
     Geburtsdatum, „Zeiterfassung“ (Standard an, siehe unten), „Pausen automatisch stempeln (nach
     Pausenregeln)“. Beim Anlegen eingeklappt.
-  - **„Zeiterfassung“ aus** – für Personen, die HR3000 für Abwesenheiten, Urlaub, Dokumente und ihre
+  - **„Zeiterfassung“ aus** – für Personen, die BusyLess HR für Abwesenheiten, Urlaub, Dokumente und ihre
     Daten nutzen, aber keine Arbeitszeit erfassen:
     - Kein Stempeln: weder am Tablet (der Mitarbeiter steht dort nicht in der Liste, PIN und Chip
       werden nicht gebraucht) noch im Web-Login, kein Stundenzettel, keine Korrekturanträge, auch
@@ -273,7 +273,7 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
   - „Login und Stempeln am Tablet (E-Mail, Passwort, PIN, Chip)“: „Login (Mein Bereich)“ mit
     Login-E-Mail und Passwort, „Stempel-PIN (Tablet)“ mit „PIN zurücksetzen“, „Chip
     (Tablet)“ mit „Chip-UID (optional)“ und „QR-Code fürs Tablet“: Der QR-Code gilt am Tablet wie
-    der Chip („QR-Code scannen“, Frontkamera); ohne Chip vergibt HR3000 eine zufällige Chip-UID
+    der Chip („QR-Code scannen“, Frontkamera); ohne Chip vergibt BusyLess HR eine zufällige Chip-UID
     (dann speichern). „Drucken“ für einen Ausdruck. Beim Anlegen eingeklappt.
   - „HR-Berechtigung“ (nur im Reiter „Einstellungen“, nur Admin): wirkt sofort, ohne „Speichern“.
   - Die Kernarbeitszeit steht im Arbeitszeitmodell (Reiter „Arbeitszeit“), damit sie mit
@@ -480,7 +480,7 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
     selbst; HR darf es leer lassen. Die Vertretung bekommt eine Benachrichtigung, sobald die
     Abwesenheit gilt (sofort oder nach der Genehmigung), und steht in der Liste und unter
     „Zu klären“ → „Urlaubsanträge“.
-  - Wird die Kategorie nachträglich geändert, rechnet HR3000 bestehende Einträge neu, außer in
+  - Wird die Kategorie nachträglich geändert, rechnet BusyLess HR bestehende Einträge neu, außer in
     abgeschlossenen Monaten.
 - **Halbe Tage:** möglich, höchstens zwei Hälften pro Tag, z. B. Weihnachten halb Sonderurlaub
   und halb Urlaub.
@@ -505,7 +505,7 @@ Bezeichnungen in „…“ entsprechen genau der Oberfläche.
   (Art wählen, „Speichern“) – wie bei „Einzelne Tage auswählen“ ergeben aufeinanderfolgende Tage einen
   Eintrag. „Auswahl aufheben“ leert die Auswahl; nach dem Speichern endet der Modus von selbst.
 - **Gutschrift je Tag (flexibles Modell):** Bei Mitarbeitern mit „Flexibel ohne feste Tage“ (Wochen-
-  oder Monatsstunden) schreibt HR3000 Abwesenheiten automatisch an Mo–Fr gut. Wer nur an einzelnen
+  oder Monatsstunden) schreibt BusyLess HR Abwesenheiten automatisch an Mo–Fr gut. Wer nur an einzelnen
   Tagen eingeplant war, legt die Gutschrift im Dialog „Abwesenheit bearbeiten“ bzw. „Neue
   Abwesenheit“ selbst fest: Abschnitt „Gutschrift je Tag (flexibles Modell)“ → „Gutschrift je Tag
   festlegen“. Dann stehen alle Tage des Zeitraums da; angehakt zählt ein Tag mit den eingetragenen
@@ -821,7 +821,7 @@ Alle Seiten dieses Abschnitts stehen unter „Einstellungen“, der „Schichtpl
     MDM verteilen“), Darstellung, Bildschirmzeiten
   - „QR-Code“: Mit der Kamera scannen öffnet die Tablet-App fertig eingerichtet. Ohne Kamera gibt
     es einen Kopplungscode zum Eintippen. Der Code gilt einmal und 15 Minuten. Ist der Eintrag schon
-    mit einem Tablet verbunden (auch per MDM), fragt HR3000 erst nach: „Gerät tauschen – QR-Code
+    mit einem Tablet verbunden (auch per MDM), fragt BusyLess HR erst nach: „Gerät tauschen – QR-Code
     erzeugen“ meldet das bisherige Tablet beim Koppeln ab. Das steht im Audit-Protokoll, Admins
     und HR bekommen eine Warnung. Für ein zusätzliches Tablet „Neues Tablet“ anlegen.
   - Jeder Tablet-Eintrag gilt für **genau ein Gerät**. Die Spalte „Gekoppelt“ zeigt, seit wann ein
@@ -898,7 +898,7 @@ für bestehende Firmen nichts ändert.
   - „Urlaub & Anträge“:
     - „Urlaubsanspruch“: „Standard-Jahresurlaub (Tage)“ (gilt, wenn im Vertrag kein
       Jahresurlaub steht), „Urlaubsanspruch für Teilzeit anteilig berechnen“, „Teilurlaub bei
-      Eintritt oder Austritt im Jahr berechnen“ (bei Firmen, die HR3000 schon vor dem 05.11.2026
+      Eintritt oder Austritt im Jahr berechnen“ (bei Firmen, die BusyLess HR schon vor dem 05.11.2026
       genutzt haben, zunächst aus – dort galt bisher immer der volle Jahresurlaub), „Urlaub bei
       Elternzeit kürzen“ (je vollem Kalendermonat mit Abwesenheit der Kategorie
       „Mutterschutz/Elternzeit“ 1/12 weniger, § 17 BEEG; Standard aus)
@@ -1022,18 +1022,18 @@ Zutrittskontrolle oder Auswertungen.
   Antworten mit `data` und `page` (`limit`, `offset`, `total`). Die API liest nur. Je Zugang höchstens
   1200 Anfragen in 10 Minuten.
 - **Webhooks:** https-Adresse und Ereignisse („Mitarbeiter angelegt“, „Mitarbeiter geändert“,
-  „Abwesenheit eingetragen/beantragt“, „Antrag entschieden“). HR3000 schickt je Ereignis ein JSON wie
+  „Abwesenheit eingetragen/beantragt“, „Antrag entschieden“). BusyLess HR schickt je Ereignis ein JSON wie
   `{"event": "absence.decided", "occurred_at": "…", "data": {"absence_id": 12, "employee_id": 5,
   "status": "APPROVED"}}`; Einzelheiten holt ihr über die API. Kopfzeilen: `X-HR3000-Event`,
   `X-HR3000-Delivery`, `X-HR3000-Timestamp` und `X-HR3000-Signature` = `sha256=` + HMAC-SHA256 über
   `<Timestamp>.<Body>` mit dem Signatur-Secret (wird beim Anlegen einmal angezeigt). Antwortet der
-  Empfänger nicht mit 2xx, versucht HR3000 es nach 1, 5 und 30 Minuten sowie nach 2 und 6 Stunden
+  Empfänger nicht mit 2xx, versucht BusyLess HR es nach 1, 5 und 30 Minuten sowie nach 2 und 6 Stunden
   erneut. Interne Adressen (z. B. 10.x, localhost) sind nicht erlaubt. „Test senden“, „Pausieren“,
   „Löschen“; der letzte Stand steht an jedem Webhook.
 
 ### Hinweisgebersystem
 
-Interne Meldestelle für Hinweise auf Verstöße (z. B. nach dem Hinweisgeberschutzgesetz). HR3000
+Interne Meldestelle für Hinweise auf Verstöße (z. B. nach dem Hinweisgeberschutzgesetz). BusyLess HR
 liefert das Werkzeug; wie die Meldestelle rechtlich ausgestaltet ist (wer sie besetzt, welche Fälle
 sie annimmt, wie sie Folgemaßnahmen ergreift), verantwortet die Firma selbst. Externe Meldestellen
 der Behörden bleiben davon unberührt; Beschäftigte dürfen sich weiterhin direkt an sie wenden.
@@ -1045,9 +1045,9 @@ der Behörden bleiben davon unberührt; Beschäftigte dürfen sich weiterhin dir
   den Zugriff sofort. Benennen und Abberufen stehen im Audit-Protokoll.
 - **Vertraulichkeit:** Hinweise sehen ausschließlich die Beauftragten – Admins, HR und
   Führungskräfte ohne Benennung sehen weder Inhalte noch die Liste noch die Anzahl; auch die
-  Plattformverwaltung von HR3000 zeigt nichts davon. Wer einen Hinweis öffnet, bearbeitet oder einen Anhang lädt,
+  Plattformverwaltung von BusyLess HR zeigt nichts davon. Wer einen Hinweis öffnet, bearbeitet oder einen Anhang lädt,
   steht im Protokoll des Vorgangs (nur für die Beauftragten sichtbar, ohne Inhalte); im allgemeinen
-  Audit-Protokoll erscheinen diese Einträge nicht. Zur meldenden Person speichert HR3000 nur, was sie
+  Audit-Protokoll erscheinen diese Einträge nicht. Zur meldenden Person speichert BusyLess HR nur, was sie
   selbst angibt – keine IP-Adresse, kein Konto. Inhalte, Kontaktangaben und Anhänge liegen
   verschlüsselt.
 - **Link bekannt geben:** Die Seite steht unter „Link zur Meldeseite“
@@ -1155,12 +1155,12 @@ einzelnen Geräte entstehen erst am Gerät und stehen nie im MDM.
    erzeugen“, oder oben einen **Firmenschlüssel** für alle Standorte (siehe unten). Vorher die Gültigkeit wählen (7 Tage bis 1 Jahr oder unbefristet, Standard 30 Tage).
    Die Start-URL, z. B. `https://kiosk.firma.hr3000.de/#enroll=<schlüssel>`, wird nur einmal angezeigt.
    Wie ein Passwort behandeln: nur im MDM hinterlegen, nicht per Mail verschicken.
-2. **Gerätenamen anhängen (empfohlen):** `&name=<Gerätename>`. Damit ordnet HR3000 das Gerät einem
+2. **Gerätenamen anhängen (empfohlen):** `&name=<Gerätename>`. Damit ordnet BusyLess HR das Gerät einem
    vorbereiteten Eintrag zu; ohne Namen wartet jedes Gerät auf Freigabe.
    - Android und iPad: Platzhalter des MDM in der Start-URL der Web-App bzw. in der
      Chrome-Konfiguration, in Endpoint Central z. B. `%devicename%` oder `%serialnumber%`, in Intune
      die entsprechenden Platzhalter für Gerätename oder Seriennummer. Die genaue Schreibweise steht in
-     der Doku des MDM. Ersetzt das MDM einen Platzhalter nicht, behandelt HR3000 ihn wie „kein Name“.
+     der Doku des MDM. Ersetzt das MDM einen Platzhalter nicht, behandelt BusyLess HR ihn wie „kein Name“.
    - Windows (jedes MDM oder RMM, das Skripte verteilt): Ein Skript baut die Start-URL mit dem
      Computernamen, in PowerShell z. B.
      `"https://kiosk.firma.hr3000.de/#enroll=$Schluessel&name=$env:COMPUTERNAME"`, und startet damit
@@ -1191,7 +1191,7 @@ einzelnen Geräte entstehen erst am Gerät und stehen nie im MDM.
      bzw. aus dem Netz und sind ungeprüft; sie helfen beim Einordnen, entscheidend bleibt der
      Prüfcode auf dem Bildschirm.
 
-#### Android-Tablets: App „HR3000 Kiosk“ (empfohlen)
+#### Android-Tablets: App „BusyLess HR Kiosk“ (empfohlen)
 
 Für Android gibt es eine eigene App. Sie zeigt denselben Kiosk wie der Browser, bekommt Kiosk-Adresse,
 Schlüssel und Gerätenamen aber als **App-Konfiguration** aus dem MDM statt in einer Start-URL. Vorteile
@@ -1204,7 +1204,7 @@ gegenüber der Web-App aus Managed Google Play:
   Freigabe. Erst ein auf Werkseinstellungen zurückgesetztes Gerät gilt als neu.
 - Die App bleibt beim Kiosk: Links auf andere Seiten öffnen sich nicht, die Zurück-Taste tut nichts,
   die Kamera ist nur für den QR-Scan des Kiosks freigegeben.
-- In der Freigabeliste steht bei Anfragen aus der App „HR3000-App 1.0.0 auf Android“. Anfragen mit
+- In der Freigabeliste steht bei Anfragen aus der App „BusyLess HR-App 1.0.0 auf Android“. Anfragen mit
   einem anderen Browser (etwa „Chrome 90“ von einer Google-IP) stammen nicht von euren Tablets.
 - Neue Kiosk-Funktionen kommen wie bisher ohne App-Update aufs Tablet, die App lädt den Kiosk vom
   Server.
@@ -1215,7 +1215,7 @@ Einrichten im MDM (Beispiel Endpoint Central, andere MDMs sinngemäß):
    „App Repository“ → App hinzufügen) und den Tablets zuweisen.
 2. In der HR-Webapp unter „Tablets“ → „Verteilung per MDM“ den **Firmenschlüssel** erzeugen. Das
    Fenster zeigt die drei Werte für die App-Konfiguration einzeln mit Kopierknopf.
-3. App-Konfiguration der App setzen (Endpoint Central: „App Repository“ → „HR3000 Kiosk“ → Reiter
+3. App-Konfiguration der App setzen (Endpoint Central: „App Repository“ → „BusyLess HR Kiosk“ → Reiter
    „Configurations“ → „Save“):
    - **Kiosk-Adresse** (`kiosk_url`), z. B. `https://kiosk.firma.hr3000.de`.
    - **Registrierungsschlüssel** (`enrollment_key`). Leer lassen, wenn die Tablets per QR-Code
@@ -1224,7 +1224,7 @@ Einrichten im MDM (Beispiel Endpoint Central, andere MDMs sinngemäß):
      Central `%devicename%`.
    Endpoint Central setzt diese Konfiguration je App, also für alle Tablets gleich. Deshalb der
    Firmenschlüssel: Ein Schlüssel je Standort ließe sich dort nicht verteilen.
-4. Im Kiosk-Profil die App „HR3000 Kiosk“ als einzige App erlauben (statt der Web-App bzw. Chrome).
+4. Im Kiosk-Profil die App „BusyLess HR Kiosk“ als einzige App erlauben (statt der Web-App bzw. Chrome).
 5. Erster Start: Das Tablet zeigt einen Prüfcode und wartet auf Freigabe – beim Freigeben den
    Standort wählen. Oder es bindet sich ohne Freigabe an einen vorbereiteten Eintrag mit gleichem
    Gerätenamen (an jedem Standort).
@@ -1232,7 +1232,7 @@ Einrichten im MDM (Beispiel Endpoint Central, andere MDMs sinngemäß):
 Neue Werte aus dem MDM kommen beim nächsten Abgleich aufs Tablet (meist nach wenigen Minuten,
 schneller nach einem Neustart des Tablets). Läuft die App gerade, übernimmt sie sie sofort.
 
-Wechsel von der Web-App zur App: Die App ist für HR3000 ein neues Gerät (eigener Speicher). Das Tablet
+Wechsel von der Web-App zur App: Die App ist für BusyLess HR ein neues Gerät (eigener Speicher). Das Tablet
 erscheint einmal in der Freigabe; dort „Vorhandenes Tablet ersetzen“ wählen. Alternativ in der
 HR-Webapp beim Tablet „QR-Code“ öffnen und in der App scannen.
 
@@ -1308,16 +1308,16 @@ Regeln:
   Ohne Freigabe meldet sich kein Gerät an. Deshalb nur freigeben, was auf einem Gerät vor Ort
   denselben Prüfcode zeigt.
 - Höchstens 20 offene Anfragen je Standort. Ist die Grenze erreicht, macht die älteste Anfrage, die
-  sich nicht mehr meldet, Platz für eine neue. Nach 10 falschen Schlüsseln sperrt HR3000 die
+  sich nicht mehr meldet, Platz für eine neue. Nach 10 falschen Schlüsseln sperrt BusyLess HR die
   Registrierung von dieser Adresse für 5 Minuten.
 
 ## 11. Kündigen und Löschen
 
-- **Kündigen:** „Einstellungen“ → „Tarif & Konto“ → „Konto kündigen“ → „HR3000 kündigen…“. Zur
+- **Kündigen:** „Einstellungen“ → „Tarif & Konto“ → „Konto kündigen“ → „BusyLess HR kündigen…“. Zur
   Bestätigung die Adresse der Firma eintippen (z. B. `musterfirma`). Nur Admins können kündigen.
 - **Fristen:**
   - Die Kündigung gilt zum Monatsende.
-  - Danach könnt ihr HR3000 noch **30 Tage** normal nutzen und alles exportieren:
+  - Danach könnt ihr BusyLess HR noch **30 Tage** normal nutzen und alles exportieren:
     „Analysen“, „Lohn-Export“, „DSGVO-Datenexport“ und „Monatsbericht“ je Mitarbeiter.
   - Anschließend werden **alle Daten der Firma endgültig gelöscht**: Mitarbeiter, Zeiten,
     Abwesenheiten, Dokumente, Einstellungen, Zugänge.
@@ -1367,11 +1367,11 @@ Gespeicherte Bewerbungen bleiben erhalten und werden weiter nach Frist gelöscht
   in die Personalakte kommen (mit Dokumentkategorie) und welche Onboarding-Checkliste starten soll.
   Der Mitarbeiter entsteht wie über „Mitarbeiter anlegen“ (inklusive Tarifgrenze); die Bewerbung bleibt
   mit ihm verknüpft und lässt sich nicht ein zweites Mal übernehmen.
-- **Löschfristen:** Abgelehnte und zurückgezogene Bewerbungen löscht HR3000 nach der „Frist in
+- **Löschfristen:** Abgelehnte und zurückgezogene Bewerbungen löscht BusyLess HR nach der „Frist in
   Monaten“ ab dem Abschluss (im Talentpool nach „Talentpool in Monaten“) – mit Daten, Notizen,
   Bewertungen und Anhängen. Übrig bleibt nur die anonyme Zählung je Stelle und Phase. Was in den
   nächsten 30 Tagen fällig wird, zeigt der Kasten „Zur Löschung fällig“ über den Bewerbungen. Laufende
-  und eingestellte Bewerbungen löscht HR3000 nicht von selbst; Admin und HR können jede Bewerbung
+  und eingestellte Bewerbungen löscht BusyLess HR nicht von selbst; Admin und HR können jede Bewerbung
   jederzeit sofort löschen.
 - **Bewusst nicht enthalten:** Ausschreiben auf Stellenbörsen, Anbindung eines E-Mail-Postfachs,
   Terminbuchung, Angebote und Verträge erstellen, ein Login für Bewerber.

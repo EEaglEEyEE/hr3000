@@ -31,7 +31,7 @@ async def send_credentials_email(
 ) -> bool:
     body = (
         f"Hallo,\n\n"
-        f"für {organisation} wurde ein Zugang zu HR3000 eingerichtet bzw. das Passwort zurückgesetzt.\n\n"
+        f"für {organisation} wurde ein Zugang zu BusyLess HR eingerichtet bzw. das Passwort zurückgesetzt.\n\n"
         f"Anmeldung:      {url}\n"
         f"Benutzer:       {login_email}\n"
         f"Einmalpasswort: {password}\n\n"
@@ -39,5 +39,5 @@ async def send_credentials_email(
         f"Wenn du diese Nachricht nicht erwartet hast, wende dich bitte an deinen Administrator.\n"
     )
     return await send_email(
-        to, "HR3000 – deine Zugangsdaten", body, config=config, raise_errors=raise_errors
+        to, "BusyLess HR – deine Zugangsdaten", body, config=config, raise_errors=raise_errors
     )

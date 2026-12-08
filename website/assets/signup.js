@@ -116,7 +116,7 @@
     if (!email.value || !email.checkValidity()) return fail('Bitte gib eine gültige E-Mail-Adresse ein.', email)
     if (password.value.length < 10) return fail('Das Passwort muss mindestens 10 Zeichen haben.', password)
     if (password.value !== password2.value) return fail('Die Passwörter stimmen nicht überein.', password2)
-    if (!isBusiness.checked) return fail('HR3000 ist ausschließlich für Unternehmen.', isBusiness)
+    if (!isBusiness.checked) return fail('BusyLess HR ist ausschließlich für Unternehmen.', isBusiness)
     if (!acceptTerms.checked) return fail('Bitte akzeptiere die Nutzungsbedingungen und den AV-Vertrag.', acceptTerms)
 
     submit.disabled = true

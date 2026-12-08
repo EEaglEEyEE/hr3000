@@ -1,4 +1,4 @@
-# HR3000 – Änderungen
+# BusyLess HR – Änderungen
 
 Neueste zuerst. Bei jeder Änderung hier einen Eintrag ergänzen (Datum, was sich für Nutzer oder
 Betrieb ändert). Einzelheiten stehen in der Git-Historie.
@@ -109,13 +109,13 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
   werden an jedem Standort erkannt. Gedacht für die Android-App, deren App-Konfiguration z. B.
   Endpoint Central nur für alle Geräte gleich setzt. Das Schlüsselfenster zeigt jetzt Kiosk-Adresse,
   Schlüssel und Gerätename einzeln zum Kopieren.
-- **Android-App 1.1.0:** Einrichtungsseite im Stil des Kiosks, HR3000-Logo als App-Symbol.
-- **Android-App „HR3000 Kiosk“:** Für Android-Tablets gibt es eine eigene App. Sie zeigt den
+- **Android-App 1.1.0:** Einrichtungsseite im Stil des Kiosks, BusyLess HR-Logo als App-Symbol.
+- **Android-App „BusyLess HR Kiosk“:** Für Android-Tablets gibt es eine eigene App. Sie zeigt den
   gewohnten Kiosk, bekommt Kiosk-Adresse, Registrierungsschlüssel und Gerätenamen aber als
   App-Konfiguration aus dem MDM. Kein Schlüssel mehr in einer Start-URL (keine Freigabe-Anfragen
   mehr von Googles Prüfgeräten), und ein Tablet, das seine Daten verliert, meldet sich von selbst
   wieder an. Einrichtung: Admin-Handbuch, Abschnitt „Tablets per MDM verteilen“.
-- **Freigabeliste:** Anfragen aus der App stehen dort als „HR3000-App 1.0.0 auf Android“.
+- **Freigabeliste:** Anfragen aus der App stehen dort als „BusyLess HR-App 1.0.0 auf Android“.
 - **Kiosk, QR-Scan:** Wurde der Scanner geschlossen, während die Kamera noch startete, blieb die
   Kamera an und es erschien fälschlich „Kamera nicht verfügbar“. Behoben.
 
@@ -446,7 +446,7 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
   Eintrag, braucht jedes weitere einen eigenen.
 - **Kalender abonnieren (iCal):** Im „Kalender“ (und in „Mein Bereich“) erzeugt „Kalender abonnieren
   (iCal)“ einen privaten Abo-Link für Outlook, Google oder Apple Kalender – mit denselben Abwesenheiten,
-  die man in HR3000 sieht, und den Feiertagen.
+  die man in BusyLess HR sieht, und den Feiertagen.
 - **Teamkalender für Mitarbeiter:** Mit der neuen Einstellung sehen Mitarbeiter in „Mein Bereich“
   den Reiter „Teamkalender“ ihres Teams. Je Abwesenheitsart lässt sich festlegen, ob Kollegen die Art
   sehen („farbig“) oder nur, dass jemand fehlt („ausgegraut“, Standard). Standard aus.
@@ -464,7 +464,7 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
   und Lohnkosten rechnen sie zum jeweiligen Zahltag.
 - **QR-Code statt Chip:** Am Mitarbeiter erzeugt „QR-Code fürs Tablet“ einen QR-Code (zum Ausdrucken
   oder fürs Handy). Am Tablet steht dafür „QR-Code scannen“ (Frontkamera, Chrome/Android); der Code
-  gilt wie der Chip. Ohne Chip vergibt HR3000 eine zufällige Chip-UID.
+  gilt wie der Chip. Ohne Chip vergibt BusyLess HR eine zufällige Chip-UID.
 - **Aufbewahrungsfristen:** Dokumente, deren „Aufbewahren bis“ abgelaufen ist, stehen unter
   „Analysen“ → „Handlungsbedarf“ zur Prüfung. Gelöscht wird weiterhin nichts automatisch.
 - **E-Mails selbst abbestellen:** In der Glocke legt jede Person fest, ob sie Benachrichtigungen
@@ -689,13 +689,13 @@ Betrieb ändert). Einzelheiten stehen in der Git-Historie.
   gespeichert, was die Datenbank ablehnt – das Ausstempeln konnte dann mit einem Fehler enden (die
   Stempelung selbst war gespeichert, die Pause wurde trotzdem abgezogen). Behoben.
 - **Automatische Pausen bei Korrekturen:** Wird eine Stempelung nachgetragen, geändert oder gelöscht,
-  setzt HR3000 die automatisch gebuchten Pausen des Tages neu. Bisher blieben sie z. B. hinter einem
+  setzt BusyLess HR die automatisch gebuchten Pausen des Tages neu. Bisher blieben sie z. B. hinter einem
   vorverlegten „Gehen“ stehen (Tag „widersprüchlich“) oder kamen zu einer nachgetragenen Pause dazu.
 - **Vier-Augen-Prinzip (Schalter):** Unter „Einstellungen“ → „Abwesenheiten & Urlaub“ lässt sich
   einschalten, dass niemand eigene Anträge genehmigt – auch nicht HR, Admin oder Teamleader.
   Standard aus.
 - **Krankheit im Urlaub:** Ganztägige Abwesenheiten dürfen sich nicht mehr überschneiden. Wird
-  jemand im Urlaub krank, gibt HR3000 nach Rückfrage die Urlaubstage zurück und kürzt bzw. teilt
+  jemand im Urlaub krank, gibt BusyLess HR nach Rückfrage die Urlaubstage zurück und kürzt bzw. teilt
   den Urlaub (§ 9 BUrlG). Bisher wurde der Urlaub trotzdem verbraucht.
 - **Lohn-Export bei „Flexibel ohne feste Tage“:** Das Soll stand bisher immer auf 0. Jetzt zählt
   das Wochensoll anteilig wie im Monatsbericht.

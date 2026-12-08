@@ -57,7 +57,7 @@ def verify(secret: str, code: str, last_step: int | None, now: float | None = No
     return None
 
 
-def otpauth_uri(secret: str, account_label: str, issuer: str = "HR3000") -> str:
+def otpauth_uri(secret: str, account_label: str, issuer: str = "BusyLess HR") -> str:
     """Inhalt des QR-Codes zum Einrichten in der Authenticator-App."""
     label = quote(f"{issuer}:{account_label}")
     return f"otpauth://totp/{label}?secret={secret}&issuer={quote(issuer)}&digits={DIGITS}&period={STEP_SECONDS}"

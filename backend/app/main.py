@@ -168,7 +168,7 @@ async def lifespan(app: FastAPI):
                 await task
 
 
-app = FastAPI(title="HR3000 Backend", lifespan=lifespan)
+app = FastAPI(title="BusyLess HR Backend", lifespan=lifespan)
 
 app.add_middleware(TenantResolutionMiddleware)
 

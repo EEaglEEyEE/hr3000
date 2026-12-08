@@ -2615,7 +2615,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel Account
-         * @description HR3000 für die eigene Firma kündigen (nur Admins): Vertragsende zum Monatsende, danach
+         * @description BusyLess HR für die eigene Firma kündigen (nur Admins): Vertragsende zum Monatsende, danach
          *     30 Tage Zugriff zum Exportieren, dann Löschung aller Daten.
          */
         post: operations["cancel_account_account_cancel_post"];

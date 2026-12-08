@@ -32,8 +32,8 @@ export function LogoSettingsCard() {
     <div className="rounded-md border border-slate-200 bg-white p-4">
       <p className="text-sm font-medium text-slate-800">Firmenlogo</p>
       <p className="mb-3 text-sm text-slate-500">
-        Erscheint in der Web-App, auf dem Tablet und in den Monatsberichten (zusätzlich zum HR3000-Logo). PNG, JPEG oder
-        WebP, max. 256 KB, am besten mit transparentem Hintergrund. Favicon und App-Icon bleiben das HR3000-Logo.
+        Erscheint in der Web-App, auf dem Tablet und in den Monatsberichten (zusätzlich zum BusyLess HR-Logo). PNG, JPEG oder
+        WebP, max. 256 KB, am besten mit transparentem Hintergrund. Favicon und App-Icon bleiben das BusyLess HR-Logo.
       </p>
       <div className="flex items-center gap-4">
         <div className="flex h-16 w-48 items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50">

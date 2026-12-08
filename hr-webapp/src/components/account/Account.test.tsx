@@ -87,7 +87,7 @@ describe('Kündigung', () => {
     loginAs({ kind: 'hr', role: 'ADMIN' })
     const calls = mockApi({ 'GET /plan': plan(), 'POST /account/cancel': plan({ contract_end: '2026-11-30', deletion_due_on: '2026-12-30' }) })
     renderWithProviders(<AccountCancellationCard />)
-    await userEvent.click(await screen.findByRole('button', { name: 'HR3000 kündigen…' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'BusyLess HR kündigen…' }))
     const confirm = screen.getByRole('button', { name: 'Verbindlich kündigen' })
     expect(confirm).toBeDisabled()
     await userEvent.type(screen.getByLabelText(/Adresse eurer Firma eingeben/), 'falsch')

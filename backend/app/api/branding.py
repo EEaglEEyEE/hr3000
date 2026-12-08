@@ -19,7 +19,7 @@ _MAX_LOGO_BYTES = 256 * 1024
 
 class BrandingResponse(BaseModel):
     tenant_name: str | None
-    # data:-URL des Firmenlogos oder None (dann nur das HR3000-Logo).
+    # data:-URL des Firmenlogos oder None (dann nur das BusyLess HR-Logo).
     logo_data_url: str | None
     # "Passwort vergessen" anbieten? Nur mit Mailversand (SMTP der Firma oder der Plattform).
     password_reset_available: bool = False

@@ -420,8 +420,8 @@ async def send_smtp_test(
             await ensure_public_smtp_host(config.host)
         await send_email(
             recipient,
-            "HR3000 – Testmail",
-            "Diese Testmail bestätigt, dass der SMTP-Versand von HR3000 funktioniert.",
+            "BusyLess HR – Testmail",
+            "Diese Testmail bestätigt, dass der SMTP-Versand von BusyLess HR funktioniert.",
             config=config,
             raise_errors=True,
         )
