@@ -1,0 +1,8 @@
+{
+  "extraKnownMarketplaces": {
+    "johannes-mods": {
+      "source": { "source": "github", "repo": "EEaglEEyEE/claude-wissen-privat" }
+    }
+  },
+  "enabledPlugins": { "spar-modus@johannes-mods": true }
+}
