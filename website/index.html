@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BusyLess HR – Zeiterfassung, Urlaub und Schichtplanung für kleine Betriebe</title>
   <meta name="description" content="BusyLess HR: Stempeln am Tablet oder im Browser, Überstundenkonto, Urlaub und Schichtplanung. Bis 5 Mitarbeiter kostenlos, danach 1 € je Mitarbeiter und Monat. Hosting in Deutschland.">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#fdfcfa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14131a" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/style.css">
@@ -28,8 +29,7 @@
     <section class="hero">
       <div class="container">
         <div>
-          <span class="eyebrow">Zeiterfassung · Urlaub · Schichtplanung</span>
-          <h1>Zeiterfassung, die <span class="gradient-text">einfach läuft.</span></h1>
+          <h1>Zeiterfassung, die <span class="accent">einfach läuft.</span></h1>
           <p class="lead">Stempeln am Tablet im Eingang oder im Browser, Urlaub und Schichten planen, das Überstundenkonto rechnet sich von selbst. Gemacht für kleine und mittlere Betriebe.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/registrieren/">Kostenlos starten</a>
@@ -56,9 +56,9 @@
               <div class="tile in"><div class="avatar">LP</div>Lena</div>
             </div>
             <div class="tablet-legend">
-              <span><span class="dot" style="background:#10b981"></span>Anwesend</span>
-              <span><span class="dot" style="background:#f59e0b"></span>Pause</span>
-              <span><span class="dot" style="background:#94a3b8"></span>Nicht da</span>
+              <span><span class="dot in"></span>Anwesend</span>
+              <span><span class="dot break"></span>Pause</span>
+              <span><span class="dot off"></span>Nicht da</span>
             </div>
           </div>
         </div>
@@ -193,7 +193,7 @@
           <div class="card"><h3>Verschlüsselt</h3><p>Übertragung nur per HTTPS. Dokumente der Personalakte liegen verschlüsselt, Sicherungen ebenso – täglich und zusätzlich an einem getrennten Speicherort.</p></div>
           <div class="card"><h3>Getrennt &amp; nachvollziehbar</h3><p>Jede Firma ist strikt von anderen getrennt. Rollen regeln den Zugriff, ein Protokoll zeigt, wer was geändert hat.</p></div>
         </div>
-        <p class="muted" style="margin-top:24px">Kein Tracking, keine Werbung, keine Weitergabe von Daten an Dritte zu Werbezwecken. Der Quellcode ist offen (<a href="https://github.com/EEaglEEyEE/hr3000" rel="noopener">GitHub, AGPL-3.0</a>) – jeder kann nachprüfen, wie BusyLess HR mit Daten umgeht.</p>
+        <p class="muted note">Kein Tracking, keine Werbung, keine Weitergabe von Daten an Dritte zu Werbezwecken. Der Quellcode ist offen (<a href="https://github.com/EEaglEEyEE/hr3000" rel="noopener">GitHub, AGPL-3.0</a>) – jeder kann nachprüfen, wie BusyLess HR mit Daten umgeht.</p>
       </div>
     </section>
 
@@ -226,7 +226,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span>© 2026 BusyLess HR · Lassners IT Factory</span>
+      <span>© 2026 BusyLess HR, Lassners IT Factory</span>
       <nav aria-label="Rechtliches">
         <a href="/doku/">Doku</a>
         <a href="https://github.com/EEaglEEyEE/hr3000" rel="noopener">Quellcode</a>
